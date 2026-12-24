@@ -107,32 +107,14 @@ const { hasSidebar } = useSidebar()
   margin-bottom: 24px;
 }
 
-/* Square-cornered like the nav bar's button rather than VPButton's pill, but
-   sized up — this is the page's closing call to action. */
-.action :deep(.VPButton) {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  border-radius: var(--vp-nav-control-radius);
-  padding: 0 24px;
-  line-height: 1;
-  font-size: 15px;
-}
-
-.VPFooter :deep(a) {
+.VPFooter :deep(a:not(.VPButton)) {
   text-decoration-line: underline;
   text-underline-offset: 2px;
   transition: color 0.25s;
 }
 
-.VPFooter :deep(a:hover) {
+.VPFooter :deep(a:not(.VPButton):hover) {
   color: var(--vp-c-text-1);
-}
-
-/* The CTA is a button, not body copy — keep the link underline off it. */
-.action :deep(a),
-.action :deep(a:hover) {
-  text-decoration-line: none;
 }
 
 .message,

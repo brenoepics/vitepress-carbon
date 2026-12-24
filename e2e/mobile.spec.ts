@@ -32,3 +32,30 @@ test('doc sidebar opens from the local nav', async ({ page }) => {
     sidebar.getByRole('link', { name: 'Getting Started' })
   ).toBeVisible()
 })
+
+test('drawers trap focus and return it to the opener on Escape', async ({
+  page
+}) => {
+  await gotoHydrated(page, '/guide/introduction')
+  const menu = page.locator('.VPLocalNav .menu')
+  await expect(page.locator('.VPSidebar')).toBeHidden()
+  await menu.click()
+  const close = page.getByRole('button', { name: 'Close menu' })
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.locator('.VPSidebar a').last()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await expect(page.locator('.VPSidebar')).toBeHidden()
+
+  const hamburger = page.locator('.VPNavBarHamburger')
+  await hamburger.click()
+  await page.locator('.VPNavScreenMenuGroup button').first().click()
+  await expect(
+    page.locator('#VPNavScreen').getByRole('link', { name: 'Getting Started' })
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(hamburger).toBeFocused()
+  await expect(page.locator('#VPNavScreen')).toBeHidden()
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+})

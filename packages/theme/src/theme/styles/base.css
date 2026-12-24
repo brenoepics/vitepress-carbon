@@ -21,7 +21,7 @@
 html {
   min-height: 100%;
   line-height: 1.4;
-  font-size: 16px;
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
   background-color: var(--vp-c-bg);
 }
@@ -37,7 +37,7 @@ body {
   min-height: 100vh;
   line-height: 24px;
   font-family: var(--vp-font-family-base);
-  font-size: 16px;
+  font-size: var(--vp-font-size-md);
   font-weight: 400;
   color: var(--vp-c-text-1);
   background-color: var(--vp-c-bg);
@@ -64,7 +64,7 @@ h5,
 h6 {
   margin: 0;
   line-height: 24px;
-  font-size: 16px;
+  font-size: var(--vp-font-size-md);
   font-weight: 400;
 }
 
@@ -171,20 +171,23 @@ button:enabled,
   cursor: pointer;
 }
 
-button:focus,
-button:focus-visible {
-  outline: 1px dotted;
-  outline: 4px auto -webkit-focus-ring-color;
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}
+
+:focus-visible {
+  scroll-margin-block: calc(var(--vp-nav-height) + var(--vp-space-48));
 }
 
 button:focus:not(:focus-visible) {
   outline: none !important;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
 }
 
 table {

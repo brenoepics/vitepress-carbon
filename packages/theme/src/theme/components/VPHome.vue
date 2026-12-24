@@ -4,7 +4,7 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
 </script>
 
 <template>
-  <div class="VPHome">
+  <main class="VPHome">
     <slot name="home-hero-before" />
     <VPHomeHero>
       <template #home-hero-info-before
@@ -28,7 +28,7 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
     <div class="VPHomeContent">
       <Content class="vp-doc" />
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -37,7 +37,7 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
   flex: 1 0 auto;
   flex-direction: column;
   min-height: 100%;
-  padding-bottom: 96px;
+  padding-bottom: var(--vp-space-48);
   font-family: var(--vp-font-family-base);
   background-color: var(--vp-c-bg);
 }
@@ -62,7 +62,7 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
 
 .VPHomeContent :deep(.vp-doc) {
   margin: 0 auto;
-  max-width: 1152px;
+  max-width: var(--vp-home-max-width);
 }
 
 .VPHomeContent :deep(.vp-doc:empty) {
@@ -76,7 +76,7 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
 
 @media (min-width: 768px) {
   .VPHome {
-    padding-bottom: 128px;
+    padding-bottom: var(--vp-space-64);
   }
 }
 </style>

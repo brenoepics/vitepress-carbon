@@ -5,7 +5,12 @@ import { useData } from '../composables/data'
 const { theme, page, frontmatter, lang } = useData()
 
 const date = computed(
-  () => new Date(frontmatter.value.lastUpdated ?? page.value.lastUpdated)
+  () =>
+    new Date(
+      frontmatter.value.lastUpdated === true
+        ? page.value.lastUpdated
+        : (frontmatter.value.lastUpdated ?? page.value.lastUpdated)
+    )
 )
 const isoDatetime = computed(() => date.value.toISOString())
 const datetime = ref('')

@@ -36,6 +36,10 @@ export const baseConfig: UserConfig<ThemeConfig> = {
   head: [],
 
   markdown: {
+    theme: {
+      light: 'github-light-high-contrast',
+      dark: 'github-dark-high-contrast'
+    },
     headers: {
       level: [2, 3]
     },

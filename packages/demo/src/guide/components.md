@@ -155,7 +155,7 @@ link handling and icon) and a `<span>` otherwise.
 ### VPHighlight
 
 The glowing gradient highlight used by the home hero (see
-[Home Page](./home-component#glowing-icon-customization)).
+[Home Page](./home-component#customize-the-highlight)).
 
 | Prop                    | Type               | Default                                                         | Description                          |
 | ----------------------- | ------------------ | --------------------------------------------------------------- | ------------------------------------ |

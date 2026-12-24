@@ -23,7 +23,10 @@ for (const width of [390, 1024]) {
 
       // The provider stylesheet can arrive after the theme's overrides.
       await page.addStyleTag({ content: docSearchCss })
-      const search = page.getByRole('button', { name: 'Search', exact: true })
+      const search = page.getByRole('button', {
+        name: 'Search docs',
+        exact: true
+      })
       await expect(search).toBeVisible()
       const controlHeight = await search.evaluate((button) =>
         getComputedStyle(button)

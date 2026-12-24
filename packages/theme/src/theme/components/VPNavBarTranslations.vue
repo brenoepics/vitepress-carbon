@@ -31,7 +31,7 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
   display: none;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 960px) {
   .VPNavBarTranslations {
     display: flex;
     align-items: center;

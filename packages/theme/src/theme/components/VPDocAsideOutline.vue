@@ -1,76 +1,38 @@
 <script setup lang="ts">
-import { onContentUpdated } from 'vitepress'
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
+import { useLocalNav } from '../composables/local-nav'
 import { useData } from '../composables/data'
-import {
-  getHeaders,
-  resolveTitle,
-  useActiveAnchor,
-  type MenuItem
-} from '../composables/outline'
+import { resolveTitle, useActiveAnchor } from '../composables/outline'
 import VPDocOutlineItem from './VPDocOutlineItem.vue'
 
-const { frontmatter, theme } = useData()
+const { page, theme } = useData()
+const { headers } = useLocalNav()
 
-const headers = shallowRef<MenuItem[]>([])
-
-onContentUpdated(() => {
-  headers.value = getHeaders(frontmatter.value.outline ?? theme.value.outline)
-})
-
-const container = ref()
-
-useActiveAnchor(container)
+const container = ref<HTMLElement>()
+const activeLink = useActiveAnchor(container, headers)
 </script>
 
 <template>
-  <div class="VPAsideContent" :class="{ 'has-outline': headers.length > 0 }">
-    <div class="outline-title" role="heading" aria-level="2">
-      {{ resolveTitle(theme) }}
-    </div>
-    <div
-      class="VPDocAsideOutline"
-      :class="{ 'has-outline': headers.length > 0 }"
-      ref="container"
-      role="navigation"
-    >
-      <div class="content">
-        <nav aria-labelledby="doc-outline-aria-label" class="outline-nav">
-          <span class="visually-hidden" id="doc-outline-aria-label">
-            Table of Contents for current page
-          </span>
-          <VPDocOutlineItem :headers="headers" :root="true" />
-        </nav>
-      </div>
-    </div>
-  </div>
+  <nav
+    v-if="headers.length"
+    ref="container"
+    class="VPDocAsideOutline has-outline"
+    :aria-label="resolveTitle(theme)"
+  >
+    <div class="outline-title">{{ resolveTitle(theme) }}</div>
+    <VPDocOutlineItem
+      :key="page.relativePath"
+      :headers="headers"
+      :root="true"
+      :active-link="activeLink"
+    />
+  </nav>
 </template>
 
 <style scoped>
-.VPAsideContent {
-  display: none;
-}
-
-.VPDocAsideOutline {
-  position: relative;
-}
-
-.outline-nav {
-  position: relative;
-}
-
-.VPAsideContent.has-outline {
-  display: block;
-}
-
 .outline-title {
-  margin-bottom: 8px;
-  padding-left: 10px;
-  line-height: 18px;
-  font-size: 12px;
+  padding: var(--vp-space-12) var(--vp-space-8) var(--vp-space-8);
+  font-size: var(--vp-font-size-md);
   font-weight: 600;
-  color: var(--vp-c-text-2);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 </style>

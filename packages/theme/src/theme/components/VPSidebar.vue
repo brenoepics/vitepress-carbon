@@ -1,30 +1,42 @@
 <script lang="ts" setup>
 import { useScrollLock } from '@vueuse/core'
+import { useFocusTrap } from '@vueuse/integrations/useFocusTrap'
 import { inBrowser } from 'vitepress'
 import { ref, watch } from 'vue'
+import { useData } from '../composables/data'
 import { useSidebar } from '../composables/sidebar'
 import VPSidebarItem from './VPSidebarItem.vue'
 
-const { sidebarGroups, hasSidebar } = useSidebar()
+const { theme } = useData()
+const { sidebarGroups, hasSidebar, isSidebarEnabled } = useSidebar()
+const props = defineProps<{ open: boolean }>()
+const emit = defineEmits<(e: 'close') => void>()
 
-const props = defineProps<{
-  open: boolean
-}>()
-
-// a11y: focus Nav element when menu has opened
-const navEl = ref<HTMLElement | null>(null)
+const navEl = ref<HTMLElement>()
 const isLocked = useScrollLock(inBrowser ? document.body : null)
+const { activate, deactivate } = useFocusTrap(navEl, {
+  allowOutsideClick: true,
+  fallbackFocus: '#VPSidebarNav'
+})
+
+// Leaving the mobile layout must release the backdrop and body scroll lock.
+watch(isSidebarEnabled, (desktop) => {
+  if (desktop && props.open) emit('close')
+})
 
 watch(
-  [props, navEl],
-  () => {
-    if (props.open) {
-      isLocked.value = true
-      navEl.value?.focus()
-    } else isLocked.value = false
+  [() => props.open, navEl],
+  ([open, el]) => {
+    isLocked.value = open && !!el
+    if (isLocked.value) activate()
+    else deactivate()
   },
-  { immediate: true, flush: 'post' }
+  { flush: 'post' }
 )
+
+function onClick(event: MouseEvent) {
+  if (props.open && (event.target as Element).closest('a[href]')) emit('close')
+}
 </script>
 
 <template>
@@ -32,8 +44,11 @@ watch(
     v-if="hasSidebar"
     class="VPSidebar"
     :class="{ open }"
+    :role="open ? 'dialog' : undefined"
+    :aria-modal="open || undefined"
+    :aria-labelledby="open ? 'sidebar-aria-label' : undefined"
     ref="navEl"
-    @click.stop
+    @click.stop="onClick"
   >
     <nav
       class="nav"
@@ -44,6 +59,20 @@ watch(
       <span class="visually-hidden" id="sidebar-aria-label">
         Sidebar Navigation
       </span>
+
+      <div v-if="open" class="drawer-header">
+        {{ theme.sidebarMenuLabel || 'Menu' }}
+        <button type="button" aria-label="Close menu" @click="$emit('close')">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M3 3l10 10M13 3L3 13"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
 
       <slot name="sidebar-nav-before" />
 
@@ -63,78 +92,77 @@ watch(
   bottom: 0;
   left: 0;
   z-index: var(--vp-z-index-sidebar);
-  width: calc(100vw - 64px);
-  max-width: 320px;
-  background-color: transparent;
-  opacity: 0;
-  box-shadow: var(--vp-c-shadow-3);
-  overflow-x: hidden;
-  overflow-y: auto;
+  width: min(20rem, 100vw - var(--vp-space-48));
+  background-color: var(--vp-sidebar-bg-color);
+  visibility: hidden;
+  overflow: hidden auto;
   transform: translateX(-100%);
   transition:
-    opacity 0.5s,
-    transform 0.25s ease;
+    visibility 0.2s,
+    transform 0.2s ease;
   overscroll-behavior: contain;
 }
 
 .VPSidebar.open {
-  opacity: 1;
+  transition-property: transform;
   visibility: visible;
   transform: translateX(0);
-  transition:
-    opacity 0.25s,
-    transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
-}
-
-.dark .VPSidebar {
-  box-shadow: var(--vp-shadow-1);
-}
-
-@media (min-width: 768px) {
-  .VPSidebar {
-    padding-top: var(--vp-nav-height);
-    width: var(--vp-sidebar-width);
-    max-width: var(--vp-sidebar-width);
-    background-color: transparent;
-    opacity: 1;
-    visibility: visible;
-    box-shadow: none;
-    transform: translateX(0);
-  }
+  box-shadow: var(--vp-shadow-3);
 }
 
 .nav {
-  outline: 0;
-  background: var(--vp-c-bg);
-  padding: 16px 12px 32px;
+  padding: var(--vp-space-12) var(--vp-space-16) var(--vp-space-48);
   min-height: 100%;
   border-right: 1px solid var(--vp-c-border);
 }
 
-@media (min-width: 768px) {
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: var(--vp-space-8);
+  padding-bottom: var(--vp-space-12);
+  margin-bottom: var(--vp-space-12);
+  border-bottom: 1px solid var(--vp-c-divider);
+  font-weight: 600;
+}
+
+.drawer-header button {
+  display: grid;
+  place-items: center;
+  width: var(--vp-nav-control-height);
+  height: var(--vp-nav-control-height);
+  border-radius: var(--vp-nav-control-radius);
+  color: var(--vp-c-text-2);
+}
+
+.drawer-header button:hover {
+  background-color: var(--vp-c-nav-hover-bg);
+}
+
+@media (min-width: 960px) {
+  .VPSidebar {
+    top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px));
+    width: var(--vp-sidebar-width);
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
   .nav {
-    padding: 24px 16px 48px;
+    padding-top: var(--vp-space-24);
   }
 }
 
-/* Past the layout max-width the content column centres, so the sidebar has to
-   grow by the same gutter to keep its right border flush against it. The extra
-   width is padding, so the nav body keeps its own measure. */
 @media (min-width: 1440px) {
   .VPSidebar {
-    padding-left: calc((100vw - var(--vp-layout-max-width)) / 2);
-    width: calc(
-      (100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)
-    );
-    max-width: calc(
-      (100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)
-    );
+    left: calc((100vw - var(--vp-layout-max-width)) / 2);
   }
 }
 
 .group + .group {
-  margin-top: 16px;
+  margin-top: var(--vp-space-16);
+  padding-top: var(--vp-space-12);
   border-top: 1px solid var(--vp-c-divider);
-  padding-top: 16px;
 }
 </style>

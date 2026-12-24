@@ -24,7 +24,7 @@ const { page } = useData()
     :href="item.link"
     :target="item.target"
     :rel="item.rel"
-    tabindex="0"
+    :aria-current="isActive(page.relativePath, item.link) ? 'page' : undefined"
   >
     <span v-html="item.text"></span>
   </VPLink>
@@ -34,40 +34,26 @@ const { page } = useData()
 .VPNavBarMenuLink {
   display: flex;
   align-items: center;
-  /* Transparent border keeps the box metrics stable between rest and hover. */
-  border: 1px solid transparent;
-  border-radius: var(--vp-nav-control-radius);
-  padding-inline: 10px;
-  line-height: 1.4285714286;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--vp-c-nav-text);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+  min-width: 0;
   height: var(--vp-nav-control-height);
+  border-radius: var(--vp-nav-control-radius);
+  padding-inline: var(--vp-space-12);
+  font-size: var(--vp-font-size-sm);
+  color: var(--vp-c-nav-title);
+  transition: background-color 0.15s;
 }
 
-.VPNavBarMenuLink:hover,
-.VPNavBarMenuLink.active {
+.VPNavBarMenuLink span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.VPNavBarMenuLink:hover {
   background-color: var(--vp-c-nav-hover-bg);
-  border-color: var(--vp-c-nav-hover-border);
-  color: var(--vp-c-nav-text-hover);
 }
 
 .VPNavBarMenuLink:active {
   background-color: var(--vp-c-nav-active-bg);
-}
-
-.VPNavBarMenuLink:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 1px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .VPNavBarMenuLink {
-    transition: none;
-  }
 }
 </style>

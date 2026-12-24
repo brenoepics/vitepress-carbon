@@ -23,15 +23,18 @@ defineProps<{
 
 <style scoped>
 .VPMenu {
-  border-radius: 8px;
-  padding: 6px;
+  border-radius: var(--vp-radius-large);
+  padding: var(--vp-space-8);
   border: 1px solid var(--vp-c-border);
   background-color: var(--vp-c-bg-elv);
   box-shadow: var(--vp-shadow-3);
-  max-height: calc(100vh - 2rem);
-  max-width: calc(100vw - 2rem);
-  min-width: 192px;
-  overflow: hidden;
+  max-height: calc(
+    100dvh - var(--vp-nav-height) - var(--vp-layout-top-height, 0px)
+  );
+  max-width: min(20rem, 100vw - var(--vp-space-32));
+  min-width: 14rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 
 .VPMenu :deep(.group) {

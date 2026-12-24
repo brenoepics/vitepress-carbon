@@ -60,7 +60,6 @@ const hasExtraContent = computed(
 <style scoped>
 .VPNavBarExtra {
   display: none;
-  margin-right: -12px;
 }
 
 @media (min-width: 768px) {
@@ -69,7 +68,7 @@ const hasExtraContent = computed(
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 960px) {
   .VPNavBarExtra {
     display: none;
   }

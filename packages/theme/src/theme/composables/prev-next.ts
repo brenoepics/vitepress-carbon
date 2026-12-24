@@ -35,7 +35,7 @@ function handlePrevNext(
   )
   const nextLink = constructLinkObject(
     frontmatter.value.next,
-    candidates[index + 1]
+    index === -1 ? undefined : candidates[index + 1]
   )
 
   return {

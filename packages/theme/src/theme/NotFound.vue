@@ -21,14 +21,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="NotFound">
+  <main class="NotFound">
     <p class="code">{{ theme.notFound?.code ?? '404' }}</p>
-    <h1 class="title">{{ theme.notFound?.title ?? 'PAGE NOT FOUND' }}</h1>
+    <h1 class="title">{{ theme.notFound?.title ?? 'Page not found' }}</h1>
     <div class="divider" />
     <blockquote class="quote">
       {{
         theme.notFound?.quote ??
-        "But if you don't change your direction, and if you keep looking, you may end up where you are heading."
+        'Check the address or return to the home page to find the documentation.'
       }}
     </blockquote>
 
@@ -36,12 +36,12 @@ onMounted(() => {
       <a
         class="link"
         :href="withBase(root)"
-        :aria-label="theme.notFound?.linkLabel ?? 'go to home'"
+        :aria-label="theme.notFound?.linkLabel"
       >
         {{ theme.notFound?.linkText ?? 'Take me home' }}
       </a>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -64,10 +64,10 @@ onMounted(() => {
 
 .title {
   padding-top: 12px;
-  letter-spacing: 2px;
+  letter-spacing: -0.02em;
   line-height: 20px;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .divider {
@@ -80,7 +80,7 @@ onMounted(() => {
 .quote {
   margin: 0 auto;
   max-width: 256px;
-  font-size: 14px;
+  font-size: var(--vp-font-size-sm);
   font-weight: 500;
   color: var(--vp-c-text-2);
 }
@@ -92,9 +92,9 @@ onMounted(() => {
 .link {
   display: inline-block;
   border: 1px solid var(--vp-c-brand-1);
-  border-radius: 16px;
+  border-radius: var(--vp-radius-default);
   padding: 3px 16px;
-  font-size: 14px;
+  font-size: var(--vp-font-size-sm);
   font-weight: 500;
   color: var(--vp-c-brand-1);
   transition:

@@ -59,7 +59,7 @@ export default defineConfigWithTheme<ThemeConfig>({
   lang: 'en-US',
   title: 'VitePress Carbon',
   description:
-    "Carbon embraces GitHub's monochromatic ethos, offering a theme for VitePress documentation that is sleek, modern, and effortlessly stylish.",
+    'A GitHub-style theme for VitePress with familiar navigation, Markdown examples and local search.',
   srcDir: 'src',
   lastUpdated: true,
   cleanUrls: true,
@@ -128,7 +128,7 @@ export default defineConfigWithTheme<ThemeConfig>({
       {
         name: 'description',
         content:
-          "Carbon embraces GitHub's monochromatic ethos, offering a theme for VitePress documentation that is sleek, modern, and effortlessly stylish."
+          'A GitHub-style theme for VitePress with familiar navigation, Markdown examples and local search.'
       }
     ],
     ['meta', { property: 'og:url', content: 'https://carbon.breno.tech/' }],
@@ -139,7 +139,7 @@ export default defineConfigWithTheme<ThemeConfig>({
       {
         property: 'og:description',
         content:
-          "Carbon embraces GitHub's monochromatic ethos, offering a theme for VitePress documentation that is sleek, modern, and effortlessly stylish."
+          'A GitHub-style theme for VitePress with familiar navigation, Markdown examples and local search.'
       }
     ],
     [

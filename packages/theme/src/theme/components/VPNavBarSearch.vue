@@ -2,7 +2,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, no-undef */
 import '@docsearch/css'
 import { onKeyStroke } from '@vueuse/core'
-import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
+import {
+  defineAsyncComponent,
+  inject,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch
+} from 'vue'
 import type { CarbonTheme } from '../CarbonTheme.js'
 import { useData } from '../composables/data'
 import VPNavBarSearchButton from './VPNavBarSearchButton.vue'
@@ -105,17 +112,22 @@ function isEditingContent(event: KeyboardEvent): boolean {
 // Local search
 
 const showSearch = ref(false)
+const closeScreen = inject<() => void>('close-screen')
+
+watch(showSearch, (open) => {
+  if (open) closeScreen?.()
+})
 
 if (__VP_LOCAL_SEARCH__) {
   onKeyStroke('k', (event) => {
-    if (event.ctrlKey || event.metaKey) {
+    if ((event.ctrlKey || event.metaKey) && !event.defaultPrevented) {
       event.preventDefault()
       showSearch.value = true
     }
   })
 
   onKeyStroke('/', (event) => {
-    if (!isEditingContent(event)) {
+    if (!event.defaultPrevented && !isEditingContent(event)) {
       event.preventDefault()
       showSearch.value = true
     }
@@ -131,7 +143,7 @@ if (__VP_LOCAL_SEARCH__) {
 </script>
 
 <template>
-  <div class="VPNavBarSearch">
+  <div class="VPNavBarSearch" v-if="provider">
     <template v-if="provider === 'local'">
       <VPLocalSearchBox v-if="showSearch" @close="showSearch = false" />
 
@@ -165,10 +177,10 @@ if (__VP_LOCAL_SEARCH__) {
   .VPNavBarSearch {
     /* Take the slack in the nav row so the button reads as an input field
        rather than collapsing to its label width. */
-    flex: 1 1 auto;
+    flex: 1 1 10rem;
     justify-content: flex-end;
-    min-width: 0;
-    padding-left: 32px;
+    min-width: 7rem;
+    padding-inline-start: var(--vp-space-8);
   }
 }
 
@@ -184,7 +196,7 @@ if (__VP_LOCAL_SEARCH__) {
     width: 100%;
     /* Wide enough to read as an input, narrow enough that it doesn't become
        the visual anchor of the row on large screens. */
-    max-width: 224px;
+    max-width: 20rem;
   }
 }
 

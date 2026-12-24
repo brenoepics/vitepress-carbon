@@ -54,48 +54,28 @@ const target = computed(() =>
 .title {
   display: flex;
   align-items: center;
-  width: 100%;
-  height: var(--vp-nav-height);
-  line-height: 1.4285714286;
-  transition: opacity 0.25s;
+  gap: var(--vp-space-12);
+  height: var(--vp-nav-control-height);
+  color: var(--vp-c-nav-title);
+  border-radius: var(--vp-nav-control-radius);
 }
 
 .nav-bar-title-text {
-  display: flex;
-  align-items: center;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding-inline: 8px;
-  padding-block: 6px;
-  line-height: 1.4285714286;
-  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.375;
+  font-size: var(--vp-font-size-md);
   font-weight: 600;
-  color: var(--vp-c-nav-title);
-  transition: opacity 0.25s;
 }
 
-.nav-bar-title-text:hover {
-  background-color: var(--color-action-list-item-default-hover-bg);
-  border-color: var(--color-action-list-item-default-hover-border);
-}
-
-.nav-bar-title-text:active {
-  background-color: var(--color-action-list-item-default-active-bg);
-  border-color: var(--color-action-list-item-default-active-border);
-}
-
-@media (min-width: 768px) {
-  .title {
-    flex-shrink: 0;
-  }
-
-  .VPNavBarTitle.has-sidebar .title {
-    border-bottom-color: var(--vp-c-divider);
-  }
+.title:hover .nav-bar-title-text {
+  text-decoration: underline;
+  text-underline-offset: var(--vp-space-4);
 }
 
 :deep(.logo) {
-  margin-right: 8px;
+  flex-shrink: 0;
   height: var(--vp-nav-logo-height);
 }
 </style>

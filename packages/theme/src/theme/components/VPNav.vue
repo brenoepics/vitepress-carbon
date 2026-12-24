@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { inBrowser } from 'vitepress'
-import { computed, provide, watchEffect } from 'vue'
+import { useFocusTrap } from '@vueuse/integrations/useFocusTrap'
+import { computed, provide, ref, watch, watchEffect } from 'vue'
 import { useData } from '../composables/data'
 import { useNav } from '../composables/nav'
 import VPNavBar from './VPNavBar.vue'
@@ -15,6 +16,22 @@ const hasNavbar = computed(() => {
 
 provide('close-screen', closeScreen)
 
+// Keep the hamburger available while moving through the full-screen menu.
+const header = ref<HTMLElement>()
+const { activate, deactivate } = useFocusTrap(header, {
+  initialFocus: '.VPNavBarHamburger',
+  escapeDeactivates: false
+})
+
+watch(
+  isScreenOpen,
+  (open) => {
+    if (open) activate()
+    else deactivate()
+  },
+  { flush: 'post' }
+)
+
 watchEffect(() => {
   if (inBrowser) {
     document.documentElement.classList.toggle('hide-nav', !hasNavbar.value)
@@ -23,7 +40,12 @@ watchEffect(() => {
 </script>
 
 <template>
-  <header v-if="hasNavbar" class="VPNav">
+  <header
+    v-if="hasNavbar"
+    class="VPNav"
+    ref="header"
+    @keydown.esc="closeScreen"
+  >
     <VPNavBar :is-screen-open="isScreenOpen" @toggle-screen="toggleScreen">
       <template #nav-bar-title-before>
         <slot name="nav-bar-title-before" />

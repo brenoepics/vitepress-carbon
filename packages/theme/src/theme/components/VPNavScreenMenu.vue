@@ -7,7 +7,7 @@ const { theme } = useData()
 </script>
 
 <template>
-  <nav v-if="theme.nav" class="VPNavScreenMenu">
+  <nav v-if="theme.nav" class="VPNavScreenMenu" aria-label="Main Navigation">
     <template v-for="item in theme.nav" :key="JSON.stringify(item)">
       <VPNavScreenMenuLink v-if="'link' in item" :item="item" />
       <component

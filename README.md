@@ -18,6 +18,14 @@ Every theme component, rendered in isolation, lives at
 an **Overflow** section that stress-tests components with oversized text. Run it
 locally with `pnpm storybook`.
 
+## Reading and navigation
+
+Use `/`, `Ctrl+K` or `Cmd+K` to search a site with local search enabled. Use
+the arrow keys to move through results, Enter to open a page, and Escape to
+return to the page. The toolbar offers Markdown downloads and an edit link
+when configured. On small screens, use **Menu** for the sidebar and **On this
+page** for the section outline.
+
 ## Installation
 
 The theme and CLI require Node.js 22.18.0 or newer.

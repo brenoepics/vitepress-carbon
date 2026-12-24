@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useData } from '../composables/data'
 import VPDocAsideOutline from './VPDocAsideOutline.vue'
-import VPDocAsideMeta from './VPDocAsideMeta.vue'
 import VPDocAsideCarbonAds from './VPDocAsideCarbonAds.vue'
 
 const { theme } = useData()
@@ -10,8 +9,6 @@ const { theme } = useData()
 <template>
   <div class="VPDocAside">
     <slot name="aside-top" />
-
-    <VPDocAsideMeta />
 
     <slot name="aside-outline-before" />
     <VPDocAsideOutline />
@@ -36,8 +33,7 @@ const { theme } = useData()
   width: 100%;
   height: 1px;
   background-color: var(--vp-c-border);
-  margin-top: 15px;
-  margin-bottom: 15px;
+  margin-block: var(--vp-space-16);
 }
 
 .spacer {
@@ -46,10 +42,10 @@ const { theme } = useData()
 
 .VPDocAside :deep(.spacer + .VPDocAsideSponsors),
 .VPDocAside :deep(.spacer + .VPDocAsideCarbonAds) {
-  margin-top: 24px;
+  margin-top: var(--vp-space-24);
 }
 
 .VPDocAside :deep(.VPDocAsideSponsors + .VPDocAsideCarbonAds) {
-  margin-top: 16px;
+  margin-top: var(--vp-space-16);
 }
 </style>

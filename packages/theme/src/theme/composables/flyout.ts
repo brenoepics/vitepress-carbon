@@ -54,6 +54,8 @@ function activateFocusTracking() {
 
 function deactivateFocusTracking() {
   document.removeEventListener('focusin', handleFocusIn)
+  active = false
+  focusedElement.value = undefined
 }
 
 function handleFocusIn() {

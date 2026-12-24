@@ -1,95 +1,95 @@
 # Configuration
 
-## Overview
+Keep the theme entry and the site configuration in the `.vitepress` directory at the root of your docs.
 
-To customize your site, you need first create a `.vitepress` directory inside your documentation directory.
-This is where all VitePress-specific files will be placed. Your project structure is probably like this:
+## Project structure
 
 ::: code-group
 
-```[Javascript]
-.vitepress
-├─ theme
-│  └─ index.js
-└─ config.js
+```text [JavaScript]
+docs/
+├─ .vitepress/
+│  ├─ theme/
+│  │  └─ index.js
+│  └─ config.mjs
+├─ index.md
+└─ guide.md
 ```
 
-```[TypeScript]
-.vitepress
-├─ theme
-│  └─ index.ts
-└─ config.ts
-```
-
-```[JS ES module]
-.vitepress
-├─ theme
-│  └─ index.js
-└─ config.mjs
-```
-
-```[TS ES module]
-.vitepress
-├─ theme
-│  └─ index.ts
-└─ config.mts
+```text [TypeScript]
+docs/
+├─ .vitepress/
+│  ├─ theme/
+│  │  └─ index.ts
+│  └─ config.mts
+├─ index.md
+└─ guide.md
 ```
 
 :::
 
-## Using Theme
+## Theme entry
 
-You can enable this custom theme by adding the `.vitepress/theme/index.js` file (the "theme entry file"). And you need to import and re-export it from the theme entry:
+Export Carbon from `.vitepress/theme/index.js` or `.vitepress/theme/index.ts`. To add your own styles or components, see [Extending the theme](./extending-theme).
 
 ```js
-// .vitepress/theme/index.js
 import { VPCarbon } from 'vitepress-carbon'
+
 export default VPCarbon
 ```
 
-## Config Theme
+## Navigation and search
 
-Configure the theme config in the `.vitepress/config.mjs` file.
+Extend Carbon’s base configuration to include its Markdown exports and appearance defaults. Set the links to match your Markdown files. A link to `/guide` opens `guide.md`.
 
-```js{3,6}
-// .vitepress/config.mjs
+::: code-group
+
+```js [config.mjs]
 import { defineConfig } from 'vitepress'
 import baseConfig from 'vitepress-carbon/config'
 
+const pages = [
+  { text: 'Overview', link: '/' },
+  { text: 'Guide', link: '/guide' }
+]
+
 export default defineConfig({
   extends: baseConfig,
+  title: 'My project',
   themeConfig: {
-    // ...
+    nav: pages,
+    sidebar: [{ text: 'Docs', items: pages }],
+    search: { provider: 'local' }
   }
 })
-
 ```
 
-Check out the [Config Options](https://vitepress.dev/reference/default-theme-config#default-theme-config) for a full list of the `themeConfig` options.
-
-For typescript project, you'll need to use `defineConfigWithTheme` instead of `defineConfig`, and pass the config type for your custom theme via a generic argument:
-
-```ts{3,4,6,7}
-// .vitepress/config.mts
+```ts [config.mts]
 import { defineConfigWithTheme } from 'vitepress'
-import baseConfig from 'vitepress-carbon/config'
-import type { ThemeConfig } from 'vitepress-carbon/config'
+import baseConfig, { type ThemeConfig } from 'vitepress-carbon/config'
+
+const pages = [
+  { text: 'Overview', link: '/' },
+  { text: 'Guide', link: '/guide' }
+]
 
 export default defineConfigWithTheme<ThemeConfig>({
   extends: baseConfig,
+  title: 'My project',
   themeConfig: {
-    // ...
+    nav: pages,
+    sidebar: [{ text: 'Docs', items: pages }],
+    search: { provider: 'local' }
   }
 })
-
 ```
 
-And, you need to add a `*.d.ts` declaration file to define the `vitepress-carbon/config` module.
+:::
 
-```ts
-declare module 'vitepress-carbon/config' {
-  import { UserConfig } from 'vitepress'
-  const config: () => Promise<UserConfig>
-  export default config
-}
-```
+Open search with <kbd>/</kbd>, <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd>. Use the arrow keys to select a result and press <kbd>Enter</kbd> to open it.
+
+## Related guides
+
+- [Configure Markdown exports](./llm-markdown-actions)
+- [Create a custom layout](./custom-layouts)
+- [VitePress theme options](https://vitepress.dev/reference/default-theme-config)

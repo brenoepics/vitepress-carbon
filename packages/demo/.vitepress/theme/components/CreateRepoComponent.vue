@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-const createUrl =
-  'https://github.com/new?template_name=carbon-starter&template_owner=brenoepics'
 const repoUrl = 'https://github.com/brenoepics/vitepress-carbon'
 const stargazersUrl = `${repoUrl}/stargazers`
 
-const stars = ref(99)
+const stars = ref(0)
 
 const formattedStars = computed(() => {
   return new Intl.NumberFormat('en-US', {
@@ -31,15 +29,13 @@ onMounted(async () => {
       stars.value = data.stargazers_count
     }
   } catch {
-    // keep fallback count
+    // A failed request leaves the repository link usable without a count.
   }
 })
 </script>
 
 <template>
   <div class="header-actions">
-    <a class="create-repo" :href="createUrl">Create Repository</a>
-
     <div class="github-star">
       <a
         class="star-button"
@@ -51,7 +47,10 @@ onMounted(async () => {
           viewBox="0 0 16 16"
           width="16"
           height="16"
-          fill="currentColor"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.25"
+          stroke-linejoin="round"
         >
           <path
             d="M8 .25a.75.75 0 0 1 .673.418l1.88 3.81 4.204.611a.75.75 0 0 1 .416 1.279l-3.042 2.965.718 4.187a.75.75 0 0 1-1.088.79L8 12.347 4.24 14.31a.75.75 0 0 1-1.088-.79l.718-4.187L.827 6.368a.75.75 0 0 1 .416-1.279l4.204-.61L7.327.667A.75.75 0 0 1 8 .25Z"
@@ -61,6 +60,7 @@ onMounted(async () => {
       </a>
 
       <a
+        v-if="stars"
         class="star-count"
         :href="stargazersUrl"
         :aria-label="`${stars} GitHub stars`"
@@ -74,111 +74,42 @@ onMounted(async () => {
 <style scoped>
 .header-actions {
   display: none;
-  align-items: center;
-  gap: 8px;
-  margin: 0 8px;
 }
 
-/* Matches the nav's shared control box so this row lines up with search,
-   the menu items and the icon buttons. */
-.create-repo {
-  display: inline-flex;
-  align-items: center;
-  height: var(--vp-nav-control-height);
-  padding: 0 12px;
-  text-decoration: none;
-  color: #fff;
-  font-size: 14px;
-  text-align: center;
-  border-radius: var(--vp-nav-control-radius);
-  background-color: #00863f;
-  border: 1px solid #1a9b57;
-  transition: background-color 0.15s ease;
-  grid-area: text;
-  line-height: 1;
-  white-space: nowrap;
-  font-family: inherit;
-  font-weight: 500;
-}
-
-.create-repo:hover {
-  background-color: #009044;
-}
-
-.create-repo:active {
-  background-color: #29903b;
+@media (min-width: 1100px) {
+  .header-actions {
+    display: flex;
+  }
 }
 
 .github-star {
   display: flex;
-  align-items: stretch;
   height: var(--vp-nav-control-height);
-  border: 1px solid #30363d;
-  border-radius: var(--vp-nav-control-radius);
-  background-color: #161b22;
+  align-items: stretch;
+  border: 1px solid var(--vp-c-border);
+  border-radius: var(--vp-radius-default);
+  background-color: var(--vp-c-bg-soft);
   overflow: hidden;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s;
 }
 
 .star-button,
 .star-count {
   display: inline-flex;
   align-items: center;
-  border: 0;
-  background-color: transparent;
-  color: #c9d1d9;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.star-button {
-  gap: 6px;
-  padding: 0 10px;
-  background-image: linear-gradient(
-    180deg,
-    rgba(240, 246, 252, 0.04),
-    rgba(240, 246, 252, 0)
-  );
+  gap: var(--vp-space-6);
+  padding-inline: var(--vp-space-12);
+  font-size: var(--vp-font-size-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .star-count {
-  justify-content: center;
-  padding: 0 10px;
-  min-width: 42px;
-  border-left: 1px solid #30363d;
+  border-inline-start: 1px solid var(--vp-c-border);
 }
-
 .star-button svg {
-  color: #e3b341;
+  color: var(--vp-c-text-2);
 }
-
-.github-star:hover {
-  border-color: #8b949e;
-  background-color: #1c2128;
-}
-
-.star-button:hover,
-.star-count:hover {
-  background-color: transparent;
-  border-color: #8b949e;
-}
-
-.star-count:hover {
-  color: #58a6ff;
-}
-
-.github-star:has(.star-button:active),
-.github-star:has(.star-count:active) {
-  background-color: #0d1117;
-}
-
-@media (min-width: 1060px) {
-  .header-actions {
-    display: flex;
-  }
+.github-star a:hover {
+  background-color: var(--vp-c-bg-soft-2);
 }
 </style>
