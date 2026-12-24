@@ -186,7 +186,11 @@ describe('Carbon site generation', () => {
     )
     const files = await generateDocs(options)
     const markdown = files['docs/reference.md']
-    expect(Object.keys(files)).toHaveLength(7)
+    expect(Object.keys(files)).toHaveLength(8)
+    expect(files['docs/public/favicon.svg']).toContain('<svg')
+    expect(files['docs/.vitepress/config.mts']).toContain(
+      'excludeIndexPage: false'
+    )
     expect(files['../write-outside']).toBeUndefined()
     expect(markdown).toContain('&lt;script setup&gt;')
     expect(markdown).not.toMatch(/<script|<!--|{{|```\n/)

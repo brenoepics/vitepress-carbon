@@ -105,13 +105,30 @@ export function createProject(
       socialLinks: [{ icon: 'github', link: repo.url }]
     }
   }
+  files['docs/public/favicon.svg'] =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" style="color-scheme:light dark">
+  <path fill="none" stroke="CanvasText" stroke-linejoin="round" d="M3 1h7l3 3v11H3zM10 1v4h3M5 8h6M5 11h5"/>
+</svg>
+`
   files['docs/.vitepress/config.mts'] =
-    `import { defineConfig } from 'vitepress'
-import baseConfig from 'vitepress-carbon/config'
+    `import { defineConfigWithTheme, type UserConfig } from 'vitepress'
+import baseConfig, { type ThemeConfig } from 'vitepress-carbon/config'
+import llmstxt from 'vitepress-plugin-llms'
 
-const site = ${JSON.stringify(config, null, 2)}
+const site: UserConfig<ThemeConfig> = ${JSON.stringify(config, null, 2)}
 
-export default defineConfig({ extends: baseConfig, ...site })
+export default defineConfigWithTheme<ThemeConfig>({
+  ...site,
+  head: [['link', { rel: 'icon', href: '/favicon.svg' }]],
+  extends: {
+    ...baseConfig,
+    vite: {
+      ...baseConfig.vite,
+      // The homepage is also a document. Include it in Markdown downloads.
+      plugins: [llmstxt({ excludeIndexPage: false, stripHTML: false })]
+    }
+  }
+})
 `
   files['docs/.vitepress/theme/index.ts'] =
     "export { VPCarbon as default } from 'vitepress-carbon'\n"
@@ -128,6 +145,7 @@ export default defineConfig({ extends: baseConfig, ...site })
         devDependencies: {
           vitepress: '^1.6.4',
           'vitepress-carbon': '^1.7.0',
+          'vitepress-plugin-llms': '^1.14.0',
           vue: '^3.5.43'
         }
       },
