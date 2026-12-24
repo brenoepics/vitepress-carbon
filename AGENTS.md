@@ -57,8 +57,8 @@ fails in CI instead.
 ## Toolchain notes (important)
 
 - Linting, formatting, and testing are handled by the **`vp` CLI** (Vite+ /
-  `vite-plus`, pinned in the `pnpm-workspace.yaml` catalog to `@voidzero-dev/*`
-  `0.1.24`). It bundles **oxlint + tsgolint** and a formatter.
+  `vite-plus`, pinned in the `pnpm-workspace.yaml` catalog to
+  `1.5.1`). It bundles **oxlint + tsgolint** and a formatter.
 - **There are no `.eslintrc`, `.prettierrc`, or `oxlint.json` files** — rules come
   from `vp` defaults. Don't add competing linters/formatters.
 - The `vp` toolchain updates itself and can get stricter over time (e.g. it rejects
