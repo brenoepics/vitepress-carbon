@@ -410,7 +410,7 @@
 
   --vp-code-lang-color: var(--vp-c-text-2);
 
-  --vp-code-line-highlight-color: var(--vp-c-default-soft);
+  --vp-code-line-highlight-color: var(--vp-c-bg);
   --vp-code-line-number-color: var(--vp-c-text-2);
 
   --vp-code-line-diff-add-color: var(--vp-c-success-soft);
@@ -724,8 +724,6 @@
   --vp-local-search-result-selected-border: var(
     --color-action-list-item-default-active-border
   );
-  --vp-local-search-highlight-bg: var(
-    --color-action-list-item-default-active-bg
-  );
-  --vp-local-search-highlight-text: var(--vp-c-brand-1);
+  --vp-local-search-highlight-bg: var(--vp-c-brand-soft);
+  --vp-local-search-highlight-text: var(--vp-c-brand-2);
 }

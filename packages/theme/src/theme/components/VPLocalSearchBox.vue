@@ -552,7 +552,6 @@ function formMarkRegex(terms: Set<string>) {
               :aria-selected="selectedIndex === index"
               class="result"
               :class="{ selected: selectedIndex === index }"
-              :aria-label="[...p.titles, p.title].join(' > ')"
               @mouseenter="!disableMouseOver && (selectedIndex = index)"
               @focusin="selectedIndex = index"
               @click="$emit('close')"
@@ -622,8 +621,14 @@ function formMarkRegex(terms: Set<string>) {
 
         <div class="search-keyboard-shortcuts">
           <span>
-            <kbd :aria-label="translate('modal.footer.navigateUpKeyAriaLabel')">
-              <svg width="14" height="14" viewBox="0 0 24 24">
+            <kbd>
+              <svg
+                role="img"
+                :aria-label="translate('modal.footer.navigateUpKeyAriaLabel')"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+              >
                 <path
                   fill="none"
                   stroke="currentColor"
@@ -634,10 +639,14 @@ function formMarkRegex(terms: Set<string>) {
                 />
               </svg>
             </kbd>
-            <kbd
-              :aria-label="translate('modal.footer.navigateDownKeyAriaLabel')"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24">
+            <kbd>
+              <svg
+                role="img"
+                :aria-label="translate('modal.footer.navigateDownKeyAriaLabel')"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+              >
                 <path
                   fill="none"
                   stroke="currentColor"
@@ -651,8 +660,14 @@ function formMarkRegex(terms: Set<string>) {
             {{ translate('modal.footer.navigateText') }}
           </span>
           <span>
-            <kbd :aria-label="translate('modal.footer.selectKeyAriaLabel')">
-              <svg width="14" height="14" viewBox="0 0 24 24">
+            <kbd>
+              <svg
+                role="img"
+                :aria-label="translate('modal.footer.selectKeyAriaLabel')"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+              >
                 <g
                   fill="none"
                   stroke="currentcolor"
@@ -668,9 +683,12 @@ function formMarkRegex(terms: Set<string>) {
             {{ translate('modal.footer.selectText') }}
           </span>
           <span>
-            <kbd :aria-label="translate('modal.footer.closeKeyAriaLabel')"
-              >esc</kbd
-            >
+            <kbd>
+              <span aria-hidden="true">esc</span>
+              <span class="visually-hidden">{{
+                translate('modal.footer.closeKeyAriaLabel')
+              }}</span>
+            </kbd>
             {{ translate('modal.footer.closeText') }}
           </span>
         </div>
@@ -720,9 +738,14 @@ function formMarkRegex(terms: Set<string>) {
   cursor: text;
 }
 
-.search-bar:focus-within {
+.search-bar:has(.search-input:focus) {
   border-color: var(--vp-c-brand-1);
   outline: 1px solid var(--vp-c-brand-1);
+}
+
+/* The outer field supplies the focus ring. Keep buttons individually focusable. */
+.search-bar:has(.search-input:focus) .search-input:focus-visible {
+  outline: none;
 }
 
 .search-icon {
@@ -777,7 +800,7 @@ function formMarkRegex(terms: Set<string>) {
   background: var(--vp-c-bg-soft);
 }
 
-.search-keyboard-shortcuts span {
+.search-keyboard-shortcuts > span {
   display: flex;
   align-items: center;
   gap: var(--vp-space-4);
@@ -878,12 +901,7 @@ function formMarkRegex(terms: Set<string>) {
   max-height: 140px;
   overflow: hidden;
   position: relative;
-  opacity: 0.5;
-  margin-top: 4px;
-}
-
-.result.selected .excerpt {
-  opacity: 1;
+  margin-top: var(--vp-space-4);
 }
 
 .excerpt :deep(*) {

@@ -619,21 +619,19 @@ export namespace CarbonTheme {
     /**
      * Set custom not found message.
      *
-     * @default 'PAGE NOT FOUND'
+     * @default 'Page not found'
      */
     title?: string
 
     /**
      * Set custom not found description.
      *
-     * @default "But if you don't change your direction, and if you keep looking, you may end up where you are heading."
+     * @default 'Check the address or return to the home page to find the documentation.'
      */
     quote?: string
 
     /**
-     * Set aria label for home link.
-     *
-     * @default 'go to home'
+     * Optional accessible name for the home link. Defaults to its visible text.
      */
     linkLabel?: string
 
