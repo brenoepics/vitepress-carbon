@@ -270,7 +270,7 @@ describe('Carbon site generation', () => {
     )
     const files = await generateDocs(options)
     const markdown = files['docs/reference.md']
-    expect(Object.keys(files)).toHaveLength(8)
+    expect(Object.keys(files)).toHaveLength(9)
     expect(files['docs/public/favicon.svg']).toContain('<svg')
     expect(files['docs/.vitepress/config.mts']).toContain(
       'excludeIndexPage: false'
@@ -319,6 +319,13 @@ describe('Carbon site generation', () => {
         await readFile(join(output, 'package.json'), 'utf8')
       )
       expect(project.scripts['docs:build']).toBe('vitepress build docs')
+      expect(project.overrides).toEqual({ 'vite@5': '^6.4.6' })
+      expect(project.resolutions).toEqual(project.overrides)
+      const workspace = await readFile(
+        join(output, 'pnpm-workspace.yaml'),
+        'utf8'
+      )
+      expect(workspace).toContain("'vitepress@1>vite': '^6.4.6'")
       expect(await readFile(join(output, 'docs/index.md'), 'utf8')).toContain(
         'Greets developers.'
       )
