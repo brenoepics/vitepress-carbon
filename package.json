@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
-    "@changesets/cli": "^2.31.1",
+    "@changesets/cli": "^3.2.0",
     "@playwright/test": "^1.63.0",
     "@types/mark.js": "^8.11.12",
     "@vitejs/plugin-vue": "^6.0.9",
@@ -52,22 +52,23 @@
     "minisearch": "^7.2.0",
     "typescript": "^5.9.3",
     "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vite": "^6.4.6"
   },
   "peerDependencies": {
     "vitepress": "^1.5.0"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.18.0"
+    "node": ">=22.18.0"
   },
   "pnpm": {
     "comment": "Overrides for transitive dependencies (pnpm@9 reads pnpm.overrides from package.json, not from pnpm-workspace.yaml). Security patches are caret-bounded to the compatible major so parents keep resolving; the typescript pin keeps the toolchain on the declared 5.x line so autoInstallPeers can't pull the TS 7 compiler and break vue-tsc/unbuild.",
     "overrides": {
       "@xmldom/xmldom": "^0.9.12",
       "brace-expansion": "^5.0.9",
+      "cross-spawn@7": "^7.1.1",
       "defu": "^6.1.5",
       "esbuild": "^0.25.0",
-      "vite": "^6.4.3",
+      "vitepress>vite": "^6.4.6",
       "js-yaml@3": "^3.15.2",
       "js-yaml@4": "^4.3.2",
       "linkify-it": "^5.0.2",
@@ -76,9 +77,12 @@
       "picomatch@2": "^2.3.2",
       "picomatch@4": "^4.0.4",
       "postcss": "^8.5.18",
+      "postcss-selector-parser@7": "^7.1.8",
+      "semver@7": "^7.8.6",
+      "source-map-js": "^1.2.2",
       "svgo": "^4.1.0",
       "typescript": "$typescript",
-      "ws": "^8.21.0"
+      "ws": "^8.23.0"
     }
   },
   "packageManager": "pnpm@9.9.0"

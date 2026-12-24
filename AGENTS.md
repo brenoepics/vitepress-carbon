@@ -14,7 +14,7 @@ monorepo**:
 | -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
 | `packages/theme`     | `vitepress-carbon`           | The published theme. **The main package.** Builds to `dist/`.                               |
 | `packages/cli`       | `vpcar`                      | Published CLI (`vpcar init`) that scaffolds Carbon sites. Built with `unbuild`.             |
-| `packages/demo`      | `vitepress-carbon-demo`      | Demo docs site that consumes the theme via `link:../theme`. Not published.                  |
+| `packages/demo`      | `vitepress-carbon-demo`      | Demo docs site that consumes the theme via `workspace:*`. Not published.                    |
 | `packages/storybook` | `vitepress-carbon-storybook` | Storybook workbench for the theme's components. Not published; deployed to `/storybook/`.   |
 | `packages/templates` | —                            | JSON starter descriptors used by the CLI's init flow.                                       |
 | `shared/`            | —                            | Code shared by tooling, not shipped: the VitePress harness used by the tests and Storybook. |
@@ -23,7 +23,7 @@ monorepo**:
 ## Environment
 
 - **Package manager: pnpm `9.9.0` only.** The root `preinstall` runs `only-allow pnpm` — npm/yarn will fail. Do not add a `package-lock.json` or `yarn.lock`.
-- **Node: `22.18.0`** (`.node-version`). Engines allow `^20.19.0 || >=22.18.0`.
+- **Node: `22.18.0`** (`.node-version`). Engines allow `>=22.18.0`.
 - Install with `pnpm install` (use `--frozen-lockfile` in CI‑like runs).
 
 ## Commands
@@ -57,8 +57,8 @@ fails in CI instead.
 ## Toolchain notes (important)
 
 - Linting, formatting, and testing are handled by the **`vp` CLI** (Vite+ /
-  `vite-plus`, pinned in the `pnpm-workspace.yaml` catalog to `@voidzero-dev/*`
-  `0.1.24`). It bundles **oxlint + tsgolint** and a formatter.
+  `vite-plus`, pinned in the `pnpm-workspace.yaml` catalog to
+  `1.5.1`). It bundles **oxlint + tsgolint** and a formatter.
 - **There are no `.eslintrc`, `.prettierrc`, or `oxlint.json` files** — rules come
   from `vp` defaults. Don't add competing linters/formatters.
 - The `vp` toolchain updates itself and can get stricter over time (e.g. it rejects
@@ -122,8 +122,8 @@ under **Overflow**, where it can be seen.
 
 ## CI & review expectations
 
-- **CI matrix:** Node `20.19.0`, `22.18.0`, `24`. CI runs `vp install --frozen-lockfile`,
-  `vp check --fix` (skipped on `20.19.0`), `vp run test`, `vp run build`. Additional
+- **CI matrix:** Node `22.18.0`, `24`. CI runs `vp install --frozen-lockfile`,
+  `vp check --fix`, `vp run test`, `vp run build`. Additional
   jobs: CodeQL, dependency‑review, OpenSSF Scorecard, Pages deploy (which
   publishes the demo at `/` and Storybook at `/storybook/`).
 - **Reviews:** per `CONTRIBUTING.md`, a PR needs sign‑off from **two** other
