@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   generateDocs,
   isModelId,
@@ -19,6 +19,10 @@ const progress = ref('')
 const download = ref('')
 const copied = ref('')
 const mode = ref<'browser' | 'cli'>('browser')
+const ready = ref(false)
+onMounted(() => {
+  ready.value = true
+})
 let controller: AbortController | undefined
 const invalidModel = computed(
   () => model.value.trim() && !isModelId(model.value.trim())
@@ -106,7 +110,7 @@ async function submit() {
 
 <template>
   <section aria-label="Documentation generator" class="generator">
-    <fieldset :disabled="!!progress">
+    <fieldset :disabled="!ready || !!progress">
       <legend class="visually-hidden">Generation method</legend>
       <div class="methods">
         <button
