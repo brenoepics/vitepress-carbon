@@ -40,6 +40,24 @@ to initialize a new VitePress Carbon project:
 npx vpcar init my-project
 ```
 
+## Generate docs from a repository
+
+Use the [browser generator](https://carbon.breno.tech/generate) to download a Carbon
+site, or set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` in your
+terminal and run the CLI with the matching provider.
+
+```sh
+pnpm dlx vpcar generate https://github.com/brenoepics/vitepress-carbon --provider openai
+cd vitepress-carbon-docs
+pnpm install
+pnpm docs:dev
+```
+
+The selected provider receives public repository details, including excerpts
+of the README and a package manifest, and may charge for the request.
+Review the generated pages before publishing. See [CLI options and data
+limits](packages/cli/README.md#generate-docs-from-a-public-github-repository).
+
 ## Usage
 
 To use this project, follow these docs:
