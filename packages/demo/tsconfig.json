@@ -1,8 +1,9 @@
 {
   "extends": "./../../tsconfig.json",
+  "files": ["../theme/src/shims.d.ts", "../theme/vite-env.d.ts"],
   "compilerOptions": {
     "rootDir": "../..",
-    "target": "es2022",
+    "target": "es2016",
     "module": "esnext",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
@@ -14,11 +15,6 @@
     "skipLibCheck": true
   },
 
-  "include": [
-    "./src/**/*",
-    "./.vitepress/**/*",
-    "../theme/src/shims.d.ts",
-    "../theme/vite-env.d.ts"
-  ],
-  "exclude": ["./.vitepress/dist", "./.vitepress/cache", "./node_modules"]
+  "include": ["./src/**/*", "./.vitepress/**/*"],
+  "exclude": ["./.vitepress/dist", "./.vitepress/cache"]
 }
