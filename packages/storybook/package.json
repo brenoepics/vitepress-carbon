@@ -10,11 +10,11 @@
     "build": "pnpm run storybook-build"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^10.6.0",
-    "@storybook/addon-docs": "^10.6.0",
-    "@storybook/vue3-vite": "^10.6.0",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/vue3-vite": "^11.0.7",
     "@vitejs/plugin-vue": "^6.0.9",
-    "storybook": "^10.6.2",
+    "storybook": "^11.0.7",
     "vitepress-carbon": "link:../theme",
     "vue": "^3.5.43"
   },
