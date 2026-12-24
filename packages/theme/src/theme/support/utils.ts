@@ -53,5 +53,12 @@ export function normalizeLink(url: string): string {
           )
   }
 
+  // Relative-base builds are also served from file systems without directory indexes.
+  if (site.value.base === './' && !site.value.cleanUrls) {
+    normalizedPath = normalizedPath.replace(
+      /^([^?#]*\/)(?=[?#]|$)/,
+      '$1index.html'
+    )
+  }
   return withBase(normalizedPath)
 }

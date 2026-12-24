@@ -1,16 +1,7 @@
 <script lang="ts" setup>
-/* eslint-disable @typescript-eslint/no-explicit-any, no-undef */
-import '@docsearch/css'
+/* eslint-disable no-undef -- VitePress search flags are replaced at build time. */
 import { onKeyStroke } from '@vueuse/core'
-import {
-  defineAsyncComponent,
-  inject,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch
-} from 'vue'
-import type { CarbonTheme } from '../CarbonTheme.js'
+import { computed, defineAsyncComponent, inject, ref } from 'vue'
 import { useData } from '../composables/data'
 import VPNavBarSearchButton from './VPNavBarSearchButton.vue'
 
@@ -23,146 +14,53 @@ const VPAlgoliaSearchBox = __ALGOLIA__
   : () => null
 
 const { theme } = useData()
-
-// to avoid loading the docsearch js upfront (which is more than 1/3 of the
-// payload), we delay initializing it until the user has actually clicked or
-// hit the hotkey to invoke it.
-const loaded = ref(false)
-const actuallyLoaded = ref(false)
-
-const preconnect = () => {
-  const id = 'VPAlgoliaPreconnect'
-
-  const rIC = window.requestIdleCallback || setTimeout
-  rIC(() => {
-    const preconnect = document.createElement('link')
-    preconnect.id = id
-    preconnect.rel = 'preconnect'
-    preconnect.href = `https://${
-      ((theme.value.search?.options as CarbonTheme.AlgoliaSearchOptions) ??
-        theme.value.algolia)!.appId
-    }-dsn.algolia.net`
-    preconnect.crossOrigin = ''
-    document.head.appendChild(preconnect)
-  })
-}
-
-onMounted(() => {
-  if (!__ALGOLIA__) {
-    return
-  }
-
-  preconnect()
-
-  const handleSearchHotKey = (event: KeyboardEvent) => {
-    if (
-      (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) ||
-      (!isEditingContent(event) && event.key === '/')
-    ) {
-      event.preventDefault()
-      load()
-      remove()
-    }
-  }
-
-  const remove = () => {
-    window.removeEventListener('keydown', handleSearchHotKey)
-  }
-
-  window.addEventListener('keydown', handleSearchHotKey)
-
-  onUnmounted(remove)
+const algolia = computed(() => {
+  if (!__ALGOLIA__) return undefined
+  const search = theme.value.search
+  return search?.provider === 'algolia' ? search.options : theme.value.algolia
 })
-
-function load() {
-  if (!loaded.value) {
-    loaded.value = true
-    setTimeout(poll, 16)
-  }
-}
-
-function poll() {
-  // programmatically open the search box after initialize
-  const e = new Event('keydown') as any
-
-  e.key = 'k'
-  e.metaKey = true
-
-  window.dispatchEvent(e)
-
-  setTimeout(() => {
-    if (!document.querySelector('.DocSearch-Modal')) {
-      poll()
-    }
-  }, 16)
-}
-
-function isEditingContent(event: KeyboardEvent): boolean {
-  const element = event.target as HTMLElement
-  const tagName = element.tagName
-
-  return (
-    element.isContentEditable ||
-    tagName === 'INPUT' ||
-    tagName === 'SELECT' ||
-    tagName === 'TEXTAREA'
-  )
-}
-
-// Local search
-
 const showSearch = ref(false)
-const closeScreen = inject<() => void>('close-screen')
+const local = __VP_LOCAL_SEARCH__ && !__ALGOLIA__
+const closeScreen = inject<() => void>('close-screen', () => {})
 
-watch(showSearch, (open) => {
-  if (open) closeScreen?.()
-})
-
-if (__VP_LOCAL_SEARCH__) {
-  onKeyStroke('k', (event) => {
-    if ((event.ctrlKey || event.metaKey) && !event.defaultPrevented) {
-      event.preventDefault()
-      showSearch.value = true
-    }
-  })
-
-  onKeyStroke('/', (event) => {
-    if (!event.defaultPrevented && !isEditingContent(event)) {
-      event.preventDefault()
-      showSearch.value = true
-    }
-  })
+function open() {
+  closeScreen()
+  showSearch.value = true
 }
 
-let provider: string
-if (__VP_LOCAL_SEARCH__) {
-  provider = __ALGOLIA__ ? 'algolia' : 'local'
-} else {
-  provider = __ALGOLIA__ ? 'algolia' : ''
+if (local) {
+  onKeyStroke(['k', 'K', '/'], (event) => {
+    if (event.defaultPrevented || event.isComposing || event.altKey) return
+    if (event.key === '/') {
+      const target = event.target
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        (target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.matches('input, select, textarea')))
+      )
+        return
+    } else if (!(event.ctrlKey || event.metaKey)) return
+    event.preventDefault()
+    open()
+  })
 }
 </script>
 
 <template>
-  <div class="VPNavBarSearch" v-if="provider">
-    <template v-if="provider === 'local'">
+  <div v-if="local || algolia" class="VPNavBarSearch">
+    <template v-if="local">
       <VPLocalSearchBox v-if="showSearch" @close="showSearch = false" />
-
       <div id="local-search">
-        <VPNavBarSearchButton @click="showSearch = true" />
+        <VPNavBarSearchButton @click="open" />
       </div>
     </template>
-
-    <template v-else-if="provider === 'algolia'">
-      <VPAlgoliaSearchBox
-        v-if="loaded"
-        :algolia="theme.search?.options ?? theme.algolia"
-        @vue:beforeMount="actuallyLoaded = true"
-      />
-
-      <div v-if="!actuallyLoaded" id="docsearch">
-        <VPNavBarSearchButton @click="load" />
-      </div>
-    </template>
+    <VPAlgoliaSearchBox
+      v-else-if="algolia"
+      :algolia="algolia"
+      @open="closeScreen"
+    />
   </div>
 </template>
 
@@ -171,6 +69,7 @@ if (__VP_LOCAL_SEARCH__) {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  gap: var(--vp-space-8);
 }
 
 @media (min-width: 768px) {

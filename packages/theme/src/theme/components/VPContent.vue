@@ -1,13 +1,18 @@
 <script setup lang="ts">
+import { resolveDynamicComponent } from 'vue'
 import NotFound from '../NotFound.vue'
 import { useData } from '../composables/data'
-import { useSidebar } from '../composables/sidebar'
+import { useLayout } from '../composables/layout'
 import VPDoc from './VPDoc.vue'
 import VPHome from './VPHome.vue'
 import VPPage from './VPPage.vue'
 
 const { page, frontmatter } = useData()
-const { hasSidebar } = useSidebar()
+const { hasSidebar, isHome } = useLayout()
+
+function isRegistered(name: string) {
+  return typeof resolveDynamicComponent(name) !== 'string'
+}
 </script>
 
 <template>
@@ -16,17 +21,17 @@ const { hasSidebar } = useSidebar()
     id="VPContent"
     :class="{
       'has-sidebar': hasSidebar,
-      'is-home': frontmatter.layout === 'home'
+      'is-home': isHome
     }"
   >
     <slot name="not-found" v-if="page.isNotFound"><NotFound /></slot>
 
-    <VPPage v-else-if="frontmatter.layout === 'page'">
+    <VPPage v-else-if="frontmatter.layout === 'page' && !isRegistered('page')">
       <template #page-top><slot name="page-top" /></template>
       <template #page-bottom><slot name="page-bottom" /></template>
     </VPPage>
 
-    <VPHome v-else-if="frontmatter.layout === 'home'">
+    <VPHome v-else-if="frontmatter.layout === 'home' && !isRegistered('home')">
       <template #home-hero-before><slot name="home-hero-before" /></template>
       <template #home-hero-info-before
         ><slot name="home-hero-info-before"
@@ -34,6 +39,9 @@ const { hasSidebar } = useSidebar()
       <template #home-hero-info><slot name="home-hero-info" /></template>
       <template #home-hero-info-after
         ><slot name="home-hero-info-after"
+      /></template>
+      <template #home-hero-actions-before-actions
+        ><slot name="home-hero-actions-before-actions"
       /></template>
       <template #home-hero-actions-after
         ><slot name="home-hero-actions-after"
@@ -48,12 +56,12 @@ const { hasSidebar } = useSidebar()
       /></template>
     </VPHome>
 
-    <component
-      v-else-if="frontmatter.layout && frontmatter.layout !== 'doc'"
-      :is="frontmatter.layout"
-    />
-
-    <VPDoc v-else>
+    <VPDoc
+      v-else-if="
+        (!frontmatter.layout || frontmatter.layout === 'doc') &&
+        !isRegistered('doc')
+      "
+    >
       <template #doc-top><slot name="doc-top" /></template>
       <template #doc-bottom><slot name="doc-bottom" /></template>
 
@@ -72,6 +80,8 @@ const { hasSidebar } = useSidebar()
       <template #aside-ads-after><slot name="aside-ads-after" /></template>
       <template #aside-bottom><slot name="aside-bottom" /></template>
     </VPDoc>
+
+    <component v-else :is="frontmatter.layout || 'doc'" />
   </div>
 </template>
 

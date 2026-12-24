@@ -3,7 +3,7 @@ import VPIconLanguages from './icons/VPIconLanguages.vue'
 import VPFlyout from './VPFlyout.vue'
 import VPMenuLink from './VPMenuLink.vue'
 import { useData } from '../composables/data'
-import { useLanguages } from '../composables/langs'
+import { localeAttributes, useLanguages } from '../composables/langs'
 
 const { theme } = useData()
 const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
@@ -20,7 +20,7 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
       <p class="title">{{ currentLang.label }}</p>
 
       <template v-for="locale in localeLinks" :key="locale.link">
-        <VPMenuLink :item="locale" />
+        <VPMenuLink :item="locale" v-bind="localeAttributes(locale)" />
       </template>
     </div>
   </VPFlyout>
@@ -31,7 +31,7 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   .VPNavBarTranslations {
     display: flex;
     align-items: center;

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import { useWindowScroll } from '@vueuse/core'
-import { ref, watchPostEffect } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useData } from '../composables/data'
 import { useLocalNav } from '../composables/local-nav'
+import { useNavOverflow } from '../composables/nav-overflow'
 import { useSidebar } from '../composables/sidebar'
 import VPNavBarAppearance from './VPNavBarAppearance.vue'
 import VPNavBarExtra from './VPNavBarExtra.vue'
@@ -24,19 +25,24 @@ const { hasSidebar } = useSidebar()
 const { hasLocalNav } = useLocalNav()
 const { frontmatter } = useData()
 
-const classes = ref<Record<string, boolean>>({})
-
-watchPostEffect(() => {
-  classes.value = {
-    'has-sidebar': hasSidebar.value,
-    'has-local-nav': hasLocalNav.value,
-    top: frontmatter.value.layout === 'home' && y.value === 0
-  }
-})
+const fit = useNavOverflow(useTemplateRef<HTMLElement>('row'))
+const home = computed(
+  () => frontmatter.value.isHome ?? frontmatter.value.layout === 'home'
+)
+const top = computed(() => home.value && y.value <= 0)
 </script>
 
 <template>
-  <div class="VPNavBar" :class="classes">
+  <div
+    class="VPNavBar"
+    :class="{
+      'has-sidebar': hasSidebar,
+      'has-local-nav': !home && hasLocalNav,
+      home,
+      top,
+      'screen-open': isScreenOpen
+    }"
+  >
     <div class="container">
       <div class="title">
         <VPNavBarTitle>
@@ -49,15 +55,28 @@ watchPostEffect(() => {
         </VPNavBarTitle>
       </div>
 
-      <div class="content-body">
+      <div class="content-body" ref="row">
         <slot name="nav-bar-content-before" />
-        <VPNavBarMenu class="menu" />
+        <VPNavBarMenu
+          class="menu"
+          :count="fit.count"
+          :class="{ collapsed: !fit.count }"
+        />
         <VPNavBarSearch class="search" />
         <slot name="nav-bar-content-menu-after" />
-        <VPNavBarTranslations class="translations" />
-        <VPNavBarAppearance class="appearance" />
-        <VPNavBarSocialLinks class="social-links" />
-        <VPNavBarExtra class="extra" />
+        <VPNavBarTranslations
+          class="translations"
+          :class="{ collapsed: !fit.translations }"
+        />
+        <VPNavBarAppearance
+          class="appearance"
+          :class="{ collapsed: !fit.appearance }"
+        />
+        <VPNavBarSocialLinks
+          class="social-links"
+          :class="{ collapsed: !fit.social }"
+        />
+        <VPNavBarExtra class="extra" :fit="fit" />
         <slot name="nav-bar-content-after" />
         <VPNavBarHamburger
           class="hamburger"
@@ -112,6 +131,20 @@ watchPostEffect(() => {
   .content-body {
     flex: 1;
     min-width: 0;
+  }
+
+  /* Hidden controls are still measured to respond to translated labels,
+     font loads and slot changes without inserting duplicate probes. */
+  .content-body > .collapsed {
+    position: absolute;
+    inset-inline-end: 100%;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .content-body > :not(.search, .menu) {
+    flex-shrink: 0;
   }
 
   .search {

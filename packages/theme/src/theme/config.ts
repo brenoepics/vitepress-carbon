@@ -121,9 +121,17 @@ export interface ThemeConfig {
 
   skipToContentLabel?: string
 
+  /** Accessible labels for desktop, mobile and overflow navigation. */
+  navMenuLabel?: string
+  mobileMenuLabel?: string
+  extraMenuLabel?: string
+
   search?:
     | { provider: 'local'; options?: CarbonTheme.LocalSearchOptions }
     | { provider: 'algolia'; options: CarbonTheme.AlgoliaSearchOptions }
+
+  /** @deprecated Use search with provider 'algolia' instead. */
+  algolia?: CarbonTheme.AlgoliaSearchOptions
 
   /**
    * The carbon ads options. Leave it undefined to disable the ads feature.
@@ -131,11 +139,11 @@ export interface ThemeConfig {
   carbonAds?: CarbonAdsOptions
 
   /**
-   * Changing locale when current url is `/foo` will redirect to `/locale/foo`.
+   * Use the corresponding page, the locale home (false) or a custom URL resolver.
    *
    * @default true
    */
-  i18nRouting?: boolean
+  i18nRouting?: boolean | CarbonTheme.I18nRouting
 
   /**
    * Show external link icon in Markdown links.
@@ -153,35 +161,9 @@ export interface ThemeConfig {
   notFound?: NotFoundOptions
 }
 
-export interface NavItemWithLink {
-  text: string
-  link: string
-  items?: never
-
-  /**
-   * `activeMatch` is expected to be a regex string. We can't use actual
-   * RegExp object here because it isn't serializable
-   */
-  activeMatch?: string
-  rel?: string
-  target?: string
-}
-
-export interface NavItemChildren {
-  text?: string
-  items: NavItemWithLink[]
-}
-
-export interface NavItemWithChildren {
-  text?: string
-  items: (NavItemChildren | NavItemWithLink)[]
-
-  /**
-   * `activeMatch` is expected to be a regex string. We can't use actual
-   * RegExp object here because it isn't serializable
-   */
-  activeMatch?: string
-}
+export type NavItemWithLink = CarbonTheme.NavItemWithLink
+export type NavItemChildren = CarbonTheme.NavItemChildren
+export type NavItemWithChildren = CarbonTheme.NavItemWithChildren
 
 // image ---------------------------------------------------------------------
 
@@ -376,26 +358,8 @@ export interface LlmsOptions {
 
 // social link ---------------------------------------------------------------
 
-export interface SocialLink {
-  icon: SocialLinkIcon
-  link: string
-  ariaLabel?: string
-}
-
-export type SocialLinkIcon =
-  | 'discord'
-  | 'facebook'
-  | 'github'
-  | 'instagram'
-  | 'linkedin'
-  | 'mastodon'
-  | 'npm'
-  | 'slack'
-  | 'storybook'
-  | 'twitter'
-  | 'x'
-  | 'youtube'
-  | { svg: string }
+export type SocialLink = CarbonTheme.SocialLink
+export type SocialLinkIcon = CarbonTheme.SocialLinkIcon
 
 // footer --------------------------------------------------------------------
 

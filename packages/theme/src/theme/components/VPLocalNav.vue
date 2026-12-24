@@ -2,8 +2,7 @@
 import { useWindowScroll } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 import { useData } from '../composables/data'
-import { useLocalNav } from '../composables/local-nav'
-import { useSidebar } from '../composables/sidebar'
+import { useLayout } from '../composables/layout'
 import VPLocalNavOutlineDropdown from './VPLocalNavOutlineDropdown.vue'
 import VPIconAlignLeft from './icons/VPIconAlignLeft.vue'
 
@@ -13,9 +12,8 @@ defineProps<{
 
 defineEmits<(e: 'open-menu') => void>()
 
-const { theme, frontmatter } = useData()
-const { hasSidebar } = useSidebar()
-const { headers } = useLocalNav()
+const { theme } = useData()
+const { hasSidebar, headers, isHome } = useLayout()
 const { y } = useWindowScroll()
 
 const navHeight = ref(0)
@@ -36,6 +34,11 @@ const emptyAndNoSidebar = computed(() => {
   return empty.value && !hasSidebar.value
 })
 
+const visible = computed(
+  () =>
+    !isHome.value && (!emptyAndNoSidebar.value || y.value >= navHeight.value)
+)
+
 const classes = computed(() => {
   return {
     VPLocalNav: true,
@@ -47,12 +50,7 @@ const classes = computed(() => {
 </script>
 
 <template>
-  <div
-    v-if="
-      frontmatter.layout !== 'home' && (!emptyAndNoSidebar || y >= navHeight)
-    "
-    :class="classes"
-  >
+  <div v-if="visible" :class="classes">
     <div class="container">
       <button
         v-if="hasSidebar"

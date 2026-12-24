@@ -4,15 +4,21 @@ import VPMenuGroup from './VPMenuGroup.vue'
 import type { CarbonTheme } from '../CarbonTheme.js'
 
 defineProps<{
-  items?: (CarbonTheme.NavItemChildren | CarbonTheme.NavItemWithLink)[]
+  items?: CarbonTheme.NavItemWithChildren['items']
 }>()
 </script>
 
 <template>
   <div class="VPMenu">
     <div v-if="items" class="items">
-      <template v-for="item in items" :key="item.text">
+      <template v-for="(item, index) in items" :key="index">
         <VPMenuLink v-if="'link' in item" :item="item" />
+        <component
+          v-else-if="'component' in item"
+          :is="item.component"
+          v-bind="item.props"
+          menu
+        />
         <VPMenuGroup v-else :text="item.text" :items="item.items" />
       </template>
     </div>

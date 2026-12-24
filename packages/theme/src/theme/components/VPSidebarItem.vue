@@ -21,7 +21,9 @@ const {
   toggle
 } = useSidebarControl(computed(() => props.item))
 
-const sectionTag = computed(() => (hasChildren.value ? 'section' : `div`))
+const sectionTag = computed(() =>
+  hasChildren.value && props.item.text ? 'section' : 'div'
+)
 
 const id = useId()
 
@@ -91,8 +93,8 @@ const classes = computed(() => [
 
     <div v-if="hasChildren && depth < 5" v-show="!collapsed" class="items">
       <VPSidebarItem
-        v-for="i in item.items"
-        :key="i.text"
+        v-for="(i, index) in item.items"
+        :key="i.link ?? i.text ?? index"
         :item="i"
         :depth="depth + 1"
       />

@@ -26,6 +26,7 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "check": "vp check",
+    "typecheck": "tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit -p ../demo",
     "build": "pnpm --filter vitepress-carbon run build && pnpm --filter vpcar run build && pnpm --filter vitepress-carbon-demo build && pnpm storybook-build",
     "test": "vp test run",
     "test:components": "vp test run __tests__/components",
@@ -37,7 +38,6 @@
     "contributors": "node ./scripts/fetch-contributors.mjs"
   },
   "dependencies": {
-    "mark.js": "^8.11.1",
     "vitepress": "^1.6.4",
     "vue": "^3.5.43"
   },
@@ -45,7 +45,6 @@
     "@types/node": "^26.0.0",
     "@changesets/cli": "^3.2.0",
     "@playwright/test": "^1.63.0",
-    "@types/mark.js": "^8.11.12",
     "@vitejs/plugin-vue": "^6.0.9",
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^21.0.4",
@@ -55,7 +54,7 @@
     "vite": "^6.4.6"
   },
   "peerDependencies": {
-    "vitepress": "^1.5.0"
+    "vitepress": "^1.5.0 || ^2.0.0-alpha.21"
   },
   "engines": {
     "node": ">=22.18.0"
@@ -68,7 +67,7 @@
       "cross-spawn@7": "^7.1.1",
       "defu": "^6.1.5",
       "esbuild": "^0.25.0",
-      "vitepress>vite": "^6.4.6",
+      "vitepress@1>vite": "^6.4.6",
       "js-yaml@3": "^3.15.2",
       "js-yaml@4": "^4.3.2",
       "linkify-it": "^5.0.2",

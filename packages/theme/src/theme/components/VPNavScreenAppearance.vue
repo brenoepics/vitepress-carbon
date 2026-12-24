@@ -1,19 +1,20 @@
 <script lang="ts" setup>
+import { useId } from 'vue'
+import { useAppearanceSwitch } from '../composables/nav'
 import { useData } from '../composables/data'
 import VPSwitchAppearance from './VPSwitchAppearance.vue'
 
-const { site, theme } = useData()
+const { theme } = useData()
+const appearanceId = useId()
+const hasAppearance = useAppearanceSwitch()
 </script>
 
 <template>
-  <div
-    v-if="site.appearance && site.appearance !== 'force-dark'"
-    class="VPNavScreenAppearance"
-  >
-    <p class="text">
+  <div v-if="hasAppearance" class="VPNavScreenAppearance">
+    <p :id="appearanceId" class="text">
       {{ theme.darkModeSwitchLabel || 'Appearance' }}
     </p>
-    <VPSwitchAppearance />
+    <VPSwitchAppearance :aria-labelledby="appearanceId" />
   </div>
 </template>
 
@@ -28,8 +29,8 @@ const { site, theme } = useData()
 }
 
 .text {
-  line-height: 24px;
-  font-size: 12px;
+  line-height: var(--vp-space-24);
+  font-size: var(--vp-font-size-xs);
   font-weight: 500;
   color: var(--vp-c-text-2);
 }

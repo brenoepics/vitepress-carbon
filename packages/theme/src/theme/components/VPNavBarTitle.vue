@@ -10,6 +10,20 @@ const { site, theme } = useData()
 const { hasSidebar } = useSidebar()
 const { currentLang } = useLanguages()
 
+// The full title stays available when the visible title is truncated.
+const textTitle = computed(() => {
+  const title = theme.value.siteTitle
+  if (title === undefined) return site.value.title
+  return title ? title.replace(/<[^>]+>/g, '').trim() || undefined : undefined
+})
+
+const logoLabel = computed(() => {
+  const logo = theme.value.logo
+  if (textTitle.value || (typeof logo === 'object' && logo.alt))
+    return undefined
+  return site.value.title
+})
+
 const link = computed(() =>
   typeof theme.value.logoLink === 'string'
     ? theme.value.logoLink
@@ -36,14 +50,22 @@ const target = computed(() =>
       :href="link ?? normalizeLink(currentLang.link)"
       :rel="rel"
       :target="target"
+      :title="textTitle"
+      :aria-label="logoLabel"
     >
       <slot name="nav-bar-title-before" />
       <VPImage v-if="theme.logo" class="logo" :image="theme.logo" />
-      <template v-if="theme.siteTitle"
-        ><span class="nav-bar-title-text">{{ theme.siteTitle }}</span></template
-      >
-      <template v-else-if="theme.siteTitle === undefined"
-        ><span class="nav-bar-title-text">{{ site.title }}</span></template
+      <span
+        v-if="theme.siteTitle"
+        class="nav-bar-title-text"
+        dir="auto"
+        v-html="theme.siteTitle"
+      />
+      <span
+        v-else-if="theme.siteTitle === undefined"
+        class="nav-bar-title-text"
+        dir="auto"
+        >{{ site.title }}</span
       >
       <slot name="nav-bar-title-after" />
     </a>

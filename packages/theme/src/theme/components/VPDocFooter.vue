@@ -28,7 +28,12 @@ const hasLastUpdated = computed(() => {
       }"
     >
       <div v-if="control.prev?.link" class="pager">
-        <VPLink class="pager-link prev" :href="control.prev.link">
+        <VPLink
+          class="pager-link prev"
+          :href="control.prev.link"
+          :target="control.prev.target"
+          :rel="control.prev.rel"
+        >
           <span
             class="desc"
             v-html="theme.docFooter?.prev || 'Previous page'"
@@ -51,7 +56,12 @@ const hasLastUpdated = computed(() => {
         </VPLink>
       </div>
       <div v-if="control.next?.link" class="pager">
-        <VPLink class="pager-link next" :href="control.next.link">
+        <VPLink
+          class="pager-link next"
+          :href="control.next.link"
+          :target="control.next.target"
+          :rel="control.next.rel"
+        >
           <span
             class="desc"
             v-html="theme.docFooter?.next || 'Next page'"

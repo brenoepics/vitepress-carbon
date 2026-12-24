@@ -232,10 +232,14 @@ exports[`overflow snapshots > VPMenuGroup markup with oversized text > VPMenuGro
 "<div class="VPMenuGroup">
 <p class="title">«longSentence:1990»</p>
 <div class="VPMenuLink">
-<a class="VPLink link active" href="/guide/introduction.html">«unbreakable:340»</a>
+<a class="VPLink link active" href="/guide/introduction.html" aria-current="page">
+<span dir="auto">«unbreakable:340»</span>
+</a>
 </div>
 <div class="VPMenuLink">
-<a class="VPLink link" href="/guide/configuration.html">«url:570»</a>
+<a class="VPLink link" href="/guide/configuration.html">
+<span dir="auto">«url:570»</span>
+</a>
 </div>
 </div>"
 `;
@@ -247,9 +251,9 @@ exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSideb
 <!--v-if-->
 </div>
 <div class="items">
-<div class="VPSidebarItem level-1 is-link">
+<div class="VPSidebarItem level-1 is-link is-active has-active">
 <div class="item">
-<a class="VPLink link" href="/guide/introduction.html">
+<a class="VPLink link" href="/guide/introduction.html" aria-current="page">
 <p class="text">«unbreakable:340»</p>
 </a>
 <!--v-if-->

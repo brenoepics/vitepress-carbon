@@ -29,6 +29,8 @@ function focusOnTargetAnchor({ target }: Event) {
     window.scrollTo(0, 0)
   }
 }
+
+defineProps<{ inert?: boolean }>()
 </script>
 
 <template>
@@ -36,6 +38,7 @@ function focusOnTargetAnchor({ target }: Event) {
   <a
     href="#VPContent"
     class="VPSkipLink visually-hidden"
+    :inert="inert"
     @click="focusOnTargetAnchor"
   >
     {{ theme.skipToContentLabel ?? 'Skip to content' }}

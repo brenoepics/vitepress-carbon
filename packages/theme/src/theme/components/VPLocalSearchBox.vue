@@ -2,7 +2,6 @@
 import localSearchIndex from '@localSearchIndex'
 import {
   computedAsync,
-  debouncedWatch,
   onKeyStroke,
   useEventListener,
   useLocalStorage,
@@ -10,23 +9,29 @@ import {
   useSessionStorage
 } from '@vueuse/core'
 import { useFocusTrap } from '@vueuse/integrations/useFocusTrap'
-import MiniSearch, { type SearchResult } from 'minisearch'
-import Mark from 'mark.js/src/vanilla.js'
+import type { SearchResult } from 'minisearch'
+import {
+  loadIndex,
+  termsPattern,
+  highlight,
+  plainTitle,
+  pageText,
+  sectionText,
+  excerpt,
+  resultUrl
+} from '../support/local-search'
 import { dataSymbol, inBrowser, useRouter } from 'vitepress'
 import {
   computed,
   createApp,
-  markRaw,
   nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
   shallowRef,
-  watch,
-  watchEffect,
-  type Ref
+  watch
 } from 'vue'
-import { escapeRegExp, isActive } from '../../shared'
+import { isActive } from '../../shared'
 import { useData } from '../composables/data'
 import { useSidebar } from '../composables/sidebar'
 import { getFlatSideBarLinks } from '../support/sidebar'
@@ -55,9 +60,9 @@ if (import.meta.hot) {
 }
 
 interface Result {
+  id: string
   title: string
   titles: string[]
-  text?: string
 }
 
 const vitePressData = useData()
@@ -68,51 +73,49 @@ useFocusTrap(el, {
   onPostActivate: () => focusSearchInput()
 })
 const { localeIndex, theme } = vitePressData
-const searchIndex = computedAsync(async () =>
-  markRaw(
-    MiniSearch.loadJSON<Result>(
-      (await searchIndexData.value[localeIndex.value]?.())?.default,
-      {
-        fields: ['title', 'titles', 'text'],
-        storeFields: ['title', 'titles'],
-        searchOptions: {
-          fuzzy: 0.2,
-          prefix: true,
-          boost: { title: 4, text: 2, titles: 1 },
-          ...(theme.value.search?.provider === 'local' &&
-            theme.value.search.options?.miniSearch?.searchOptions)
-        },
-        ...(theme.value.search?.provider === 'local' &&
-          theme.value.search.options?.miniSearch?.options)
-      }
-    )
-  )
+const settings = computed(() => {
+  const search = theme.value.search
+  const config = search?.provider === 'local' ? search.options : undefined
+  return { ...config, ...config?.locales?.[localeIndex.value] }
+})
+const loadingIndex = ref(false)
+const searching = ref(false)
+const loadingDetails = ref(false)
+const busy = computed(
+  () => loadingIndex.value || searching.value || loadingDetails.value
+)
+const searchIndex = computedAsync(
+  async () => {
+    try {
+      return await loadIndex(
+        searchIndexData.value[localeIndex.value],
+        settings.value.miniSearch
+      )
+    } catch {
+      // An unavailable locale index must not prevent the user from navigating.
+      return null
+    }
+  },
+  null,
+  loadingIndex
 )
 
-const disableQueryPersistence = computed(() => {
-  return (
-    theme.value.search?.provider === 'local' &&
-    theme.value.search.options?.disableQueryPersistence === true
-  )
-})
-
-const filterText = disableQueryPersistence.value
+const filterText = settings.value.disableQueryPersistence
   ? ref('')
   : useSessionStorage('vitepress:local-search-filter', '')
-
-const showDetailedList = useLocalStorage(
+const query = computed(() => filterText.value.trim())
+const detailed = useLocalStorage(
   'vitepress:local-search-detailed-list',
-  theme.value.search?.provider === 'local' &&
-    theme.value.search.options?.detailedView === true
+  settings.value.detailedView === true
 )
-
-const disableDetailedView = computed(() => {
-  return (
-    theme.value.search?.provider === 'local' &&
-    (theme.value.search.options?.disableDetailedView === true ||
-      theme.value.search.options?.detailedView === false)
-  )
-})
+const disableDetailedView = computed(
+  () =>
+    settings.value.disableDetailedView === true ||
+    settings.value.detailedView === false
+)
+const showDetailedList = computed(
+  () => !disableDetailedView.value && detailed.value
+)
 
 const buttonText = computed(() => {
   const options = theme.value.search?.options ?? theme.value.algolia
@@ -124,13 +127,7 @@ const buttonText = computed(() => {
   )
 })
 
-watchEffect(() => {
-  if (disableDetailedView.value) {
-    showDetailedList.value = false
-  }
-})
-
-const results: Ref<(SearchResult & Result)[]> = shallowRef([])
+const results = shallowRef<Result[]>([])
 
 // The sidebar is already ordered by the site author. Offer its first internal
 // destinations while the index loads, without keeping a browsing history.
@@ -148,136 +145,97 @@ const suggestions = getFlatSideBarLinks(sidebar.value)
     titles: []
   }))
 
-const options = computed<(Result & { id: string })[]>(() =>
-  filterText.value ? results.value : suggestions
-)
-const enableNoResults = ref(false)
+const options = computed(() => (query.value ? results.value : suggestions))
+const details = shallowRef<Map<string, string>>(new Map())
+const cache = new LRUCache<string, Map<string, string>>(16)
+let pattern: RegExp | undefined
 
-watch(filterText, () => {
-  results.value = []
-  enableNoResults.value = false
-})
-
-const mark = computedAsync(async () => {
-  if (!resultsEl.value) return
-  return markRaw(new Mark(resultsEl.value))
-}, null)
-
-const cache = new LRUCache<string, Map<string, string>>(16) // 16 files
-
-debouncedWatch(
-  () => [searchIndex.value, filterText.value, showDetailedList.value] as const,
-  async ([index, filterTextValue, showDetailedListValue], old, onCleanup) => {
-    if (old?.[0] !== index) {
-      // in case of hmr
-      cache.clear()
-    }
-
-    let canceled = false
-    onCleanup(() => {
-      canceled = true
-    })
-
-    if (!index || !filterTextValue) return
-
-    // Search
-    results.value = index
-      .search(filterTextValue)
-      .slice(0, 16) as (SearchResult & Result)[]
-    enableNoResults.value = true
-
-    // Highlighting
-    const mods = showDetailedListValue
-      ? await Promise.all(results.value.map((r) => fetchExcerpt(r.id)))
-      : []
-    if (canceled || filterTextValue !== filterText.value) return
-    for (const { id, mod } of mods) {
-      const mapId = id.slice(0, id.indexOf('#'))
-      let map = cache.get(mapId)
-      if (map) continue
-      map = new Map()
-      cache.set(mapId, map)
-      const comp = mod.default ?? mod
-      if (comp?.render || comp?.setup) {
-        const app = createApp(comp)
-        // Silence warnings about missing components
-        app.config.warnHandler = () => {}
-        app.provide(dataSymbol, vitePressData)
-        Object.defineProperties(app.config.globalProperties, {
-          $frontmatter: {
-            get() {
-              return vitePressData.frontmatter.value
-            }
-          },
-          $params: {
-            get() {
-              return vitePressData.page.value.params
-            }
-          }
-        })
-        const div = document.createElement('div')
-        app.mount(div)
-        const headings = div.querySelectorAll('h1, h2, h3, h4, h5, h6')
-        headings.forEach((el) => {
-          const href = el.querySelector('a')?.getAttribute('href')
-          const anchor = href?.startsWith('#') && href.slice(1)
-          if (!anchor) return
-          let html = ''
-          while ((el = el.nextElementSibling!) && !/^h[1-6]$/i.test(el.tagName))
-            html += el.outerHTML
-          map!.set(anchor, html)
-        })
-        app.unmount()
-      }
-      if (canceled || filterTextValue !== filterText.value) return
-    }
-
-    const terms = new Set<string>()
-
-    results.value = results.value.map((r) => {
-      const [id, anchor] = r.id.split('#')
-      const map = cache.get(id)
-      const text = map?.get(anchor) ?? ''
-      for (const term in r.match) {
-        terms.add(term)
-      }
-      return { ...r, text }
-    })
-
-    await nextTick()
-    if (canceled || filterTextValue !== filterText.value) return
-
-    if (!terms.size || !mark.value) return
-    await new Promise((r) => {
-      mark.value?.unmark({
-        done: () => {
-          mark.value?.markRegExp(formMarkRegex(terms), { done: r })
+// Changing the layout or moving the selection never runs another search.
+watch(
+  [searchIndex, query],
+  ([index, value], old, onCleanup) => {
+    if (index !== old?.[0]) cache.clear()
+    results.value = []
+    if (!index || !value) return
+    searching.value = true
+    const timer = setTimeout(() => {
+      const hits = index.search(value).slice(0, 16) as (SearchResult & Result)[]
+      pattern = termsPattern(
+        new Set(hits.flatMap((hit) => Object.keys(hit.match)))
+      )
+      results.value = hits.map((hit) => {
+        const title = plainTitle(hit.title)
+        const titles = hit.titles.map(plainTitle)
+        return {
+          id: resultUrl(hit.id),
+          title: highlight(title, pattern),
+          titles: titles.map((text) => highlight(text, pattern))
         }
       })
+      searching.value = false
+    }, 160)
+    onCleanup(() => {
+      clearTimeout(timer)
+      searching.value = false
     })
-    if (canceled || !el.value) return
-    /* eslint-disable no-undef */
-    const excerpts: NodeListOf<HTMLElementTagNameMap['div']> =
-      el.value!.querySelectorAll('.result .excerpt')! ?? []
-    excerpts.forEach((excerpt) => {
-      excerpt
-        .querySelector('mark[data-markjs="true"]')
-        ?.scrollIntoView({ block: 'center' })
-    })
-    // FIXME: without this whole page scrolls to the bottom
-    resultsEl.value?.firstElementChild?.scrollIntoView({ block: 'start' })
   },
-  { debounce: 200, immediate: true }
+  { immediate: true }
 )
 
-async function fetchExcerpt(id: string) {
-  const file = pathToFile(id.slice(0, id.indexOf('#')))
+watch([results, showDetailedList], async ([items, enabled], _, onCleanup) => {
+  details.value = new Map()
+  if (!enabled || !items.length) return
+  const controller = new AbortController()
+  const { signal } = controller
+  loadingDetails.value = true
+  onCleanup(() => {
+    controller.abort()
+    loadingDetails.value = false
+  })
+  const paths = new Set(items.map((item) => item.id.split('#')[0]))
+  await Promise.all(
+    [...paths].map(async (path) => {
+      if (cache.get(path)) return
+      try {
+        const sections = import.meta.env.DEV
+          ? await devPageText(path, signal)
+          : await pageText(path, signal)
+        if (!signal.aborted) cache.set(path, sections)
+      } catch {
+        // Excerpts are optional. Keep the matching links usable on network errors.
+      }
+    })
+  )
+  if (signal.aborted) return
+  const excerpts = new Map<string, string>()
+  for (const { id } of items) {
+    const [path, anchor = ''] = id.split('#')
+    const text = cache.get(path)?.get(anchor)
+    if (text) excerpts.set(id, excerpt(text, pattern))
+  }
+  details.value = excerpts
+  loadingDetails.value = false
+})
+
+// VitePress's development server sends a shell without server-rendered content.
+async function devPageText(path: string, signal: AbortSignal) {
+  if (new URL(path, location.href).origin !== location.origin)
+    return new Map<string, string>()
+  const file = pathToFile(path)
+  if (!file) return new Map<string, string>()
+  const mod = await import(/* @vite-ignore */ file)
+  signal.throwIfAborted()
+  const app = createApp(mod.default)
+  app.config.warnHandler = () => {}
+  app.provide(dataSymbol, vitePressData)
+  app.config.globalProperties.$frontmatter = mod.__pageData?.frontmatter
+  app.config.globalProperties.$params = mod.__pageData?.params
+  const root = document.createElement('div')
   try {
-    if (!file) throw new Error(`Cannot find file for id: ${id}`)
-    return { id, mod: await import(/*@vite-ignore*/ file) }
-  } catch (e) {
-    console.error(e)
-    return { id, mod: {} }
+    app.mount(root)
+    return sectionText(root)
+  } finally {
+    app.unmount()
   }
 }
 
@@ -295,7 +253,6 @@ function focusSearchInput(select = true) {
 /* Search keyboard selection */
 
 const selectedIndex = ref(-1)
-const disableMouseOver = ref(false)
 
 watch(
   options,
@@ -306,11 +263,26 @@ watch(
   { immediate: true }
 )
 
+function navigate(event: KeyboardEvent) {
+  if (event.isComposing || event.altKey || event.shiftKey || event.metaKey)
+    return
+  const mac =
+    event.ctrlKey && document.documentElement.classList.contains('mac')
+  if (event.key === 'ArrowUp' || (mac && event.key.toLowerCase() === 'p'))
+    moveSelection(-1)
+  else if (
+    event.key === 'ArrowDown' ||
+    (mac && event.key.toLowerCase() === 'n')
+  )
+    moveSelection(1)
+  else return
+  event.preventDefault()
+}
+
 function moveSelection(step: number) {
   const count = options.value.length
   if (!count) return
   selectedIndex.value = (selectedIndex.value + step + count) % count
-  disableMouseOver.value = true
   nextTick(() => {
     resultsEl.value
       ?.querySelector('.selected')
@@ -378,19 +350,14 @@ onBeforeUnmount(() => {
   isLocked.value = false
 })
 
+function toggleDetails() {
+  detailed.value = !detailed.value
+  focusSearchInput(false)
+}
+
 function resetSearch() {
   filterText.value = ''
   nextTick().then(() => focusSearchInput(false))
-}
-
-function formMarkRegex(terms: Set<string>) {
-  return new RegExp(
-    [...terms]
-      .sort((a, b) => b.length - a.length)
-      .map((term) => `(${escapeRegExp(term)})`)
-      .join('|'),
-    'gi'
-  )
 }
 </script>
 
@@ -474,14 +441,24 @@ function formMarkRegex(terms: Set<string>) {
                 ? `localsearch-item-${selectedIndex}`
                 : undefined
             "
+            type="search"
+            autocapitalize="off"
+            autocorrect="off"
+            enterkeyhint="go"
+            maxlength="64"
             autocomplete="off"
             spellcheck="false"
-            @keydown.up.prevent="moveSelection(-1)"
-            @keydown.down.prevent="moveSelection(1)"
+            @keydown="navigate"
             @keydown.enter="selectResult"
             class="search-input"
           />
           <div class="search-actions">
+            <span
+              v-if="busy"
+              class="search-loading"
+              role="status"
+              aria-label="Loading search results"
+            />
             <button
               v-if="!disableDetailedView"
               class="toggle-layout-button"
@@ -489,7 +466,7 @@ function formMarkRegex(terms: Set<string>) {
               :class="{ 'detailed-list': showDetailedList }"
               :title="translate('modal.displayDetails')"
               :aria-pressed="showDetailedList"
-              @click="showDetailedList = !showDetailedList"
+              @click="toggleDetails"
             >
               <svg
                 width="18"
@@ -541,9 +518,14 @@ function formMarkRegex(terms: Set<string>) {
           role="listbox"
           :aria-label="buttonText"
           class="results"
-          @mousemove="disableMouseOver = false"
+          :aria-busy="busy"
         >
-          <li v-for="(p, index) in options" :key="p.id" role="presentation">
+          <li
+            v-for="(p, index) in options"
+            :key="p.id"
+            role="presentation"
+            v-memo="[p, selectedIndex === index, details.get(p.id)]"
+          >
             <a
               :href="p.id"
               role="option"
@@ -552,14 +534,14 @@ function formMarkRegex(terms: Set<string>) {
               :aria-selected="selectedIndex === index"
               class="result"
               :class="{ selected: selectedIndex === index }"
-              @mouseenter="!disableMouseOver && (selectedIndex = index)"
+              @mousemove="selectedIndex = index"
               @focusin="selectedIndex = index"
               @click="$emit('close')"
             >
               <div>
                 <div class="titles">
                   <svg
-                    v-if="!filterText"
+                    v-if="!query"
                     aria-hidden="true"
                     width="16"
                     height="16"
@@ -580,8 +562,13 @@ function formMarkRegex(terms: Set<string>) {
                     :key="index"
                     class="title"
                   >
-                    <span class="text" v-html="t" />
-                    <svg width="18" height="18" viewBox="0 0 24 24">
+                    <span class="text" dir="auto" v-html="t" />
+                    <svg
+                      aria-hidden="true"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         fill="none"
                         stroke="currentColor"
@@ -593,23 +580,24 @@ function formMarkRegex(terms: Set<string>) {
                     </svg>
                   </span>
                   <span class="title main">
-                    <span class="text" v-html="p.title" />
+                    <span class="text" dir="auto" v-html="p.title" />
                   </span>
                 </div>
 
-                <div v-if="showDetailedList && p.text" class="excerpt-wrapper">
-                  <div v-if="p.text" class="excerpt" inert>
-                    <div class="vp-doc" v-html="p.text" />
-                  </div>
-                  <div class="excerpt-gradient-bottom" />
-                  <div class="excerpt-gradient-top" />
-                </div>
+                <div
+                  v-if="details.has(p.id)"
+                  class="excerpt"
+                  aria-hidden="true"
+                  dir="auto"
+                  inert
+                  v-html="details.get(p.id)"
+                />
               </div>
             </a>
           </li>
         </ul>
         <p
-          v-if="filterText && !results.length && enableNoResults"
+          v-if="query && !results.length && !busy"
           class="no-results"
           role="status"
         >
@@ -892,21 +880,36 @@ function formMarkRegex(terms: Set<string>) {
   color: var(--vp-c-text-1);
 }
 
-.excerpt-wrapper {
-  position: relative;
-}
-
 .excerpt {
-  pointer-events: none;
-  max-height: 140px;
-  overflow: hidden;
-  position: relative;
   margin-top: var(--vp-space-4);
+  color: var(--vp-c-text-2);
+  overflow-wrap: anywhere;
+  font-size: var(--vp-font-size-sm);
 }
 
-.excerpt :deep(*) {
-  font-size: 0.8rem !important;
-  line-height: 130% !important;
+.search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-loading {
+  align-self: center;
+  inline-size: var(--vp-space-16);
+  block-size: var(--vp-space-16);
+  border: var(--vp-space-2) solid var(--vp-c-divider);
+  border-inline-start-color: var(--vp-c-text-2);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .search-loading {
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .titles :deep(mark),
@@ -915,34 +918,6 @@ function formMarkRegex(terms: Set<string>) {
   color: var(--vp-local-search-highlight-text);
   border-radius: 2px;
   padding: 0 2px;
-}
-
-.excerpt :deep(.vp-code-group) .tabs {
-  display: none;
-}
-
-.excerpt :deep(.vp-code-group) div[class*='language-'] {
-  border-radius: 8px !important;
-}
-
-.excerpt-gradient-bottom {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  background: linear-gradient(transparent, var(--vp-local-search-result-bg));
-  z-index: 1000;
-}
-
-.excerpt-gradient-top {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  background: linear-gradient(var(--vp-local-search-result-bg), transparent);
-  z-index: 1000;
 }
 
 .no-results {

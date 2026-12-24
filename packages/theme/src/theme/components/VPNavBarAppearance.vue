@@ -1,15 +1,12 @@
 <script lang="ts" setup>
-import { useData } from '../composables/data'
+import { useAppearanceSwitch } from '../composables/nav'
 import VPSwitchAppearance from './VPSwitchAppearance.vue'
 
-const { site } = useData()
+const hasAppearance = useAppearanceSwitch()
 </script>
 
 <template>
-  <div
-    v-if="site.appearance && site.appearance !== 'force-dark'"
-    class="VPNavBarAppearance"
-  >
+  <div v-if="hasAppearance" class="VPNavBarAppearance">
     <VPSwitchAppearance />
   </div>
 </template>
@@ -19,7 +16,7 @@ const { site } = useData()
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   .VPNavBarAppearance {
     display: flex;
     align-items: center;

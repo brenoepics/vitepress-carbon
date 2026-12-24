@@ -1,4 +1,8 @@
 <script lang="ts" setup>
+import { useData } from '../composables/data'
+
+const { theme } = useData()
+
 defineProps<{
   active: boolean
 }>()
@@ -11,12 +15,12 @@ defineEmits<(e: 'click') => void>()
     type="button"
     class="VPNavBarHamburger"
     :class="{ active }"
-    aria-label="mobile navigation"
+    :aria-label="theme.mobileMenuLabel || 'Menu'"
     :aria-expanded="active"
-    aria-controls="VPNavScreen"
+    :aria-controls="active ? 'VPNavScreen' : undefined"
     @click="$emit('click')"
   >
-    <span class="container">
+    <span class="container" aria-hidden="true">
       <span class="top" />
       <span class="middle" />
       <span class="bottom" />

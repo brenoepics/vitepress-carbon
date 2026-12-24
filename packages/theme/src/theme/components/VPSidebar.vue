@@ -76,7 +76,11 @@ function onClick(event: MouseEvent) {
 
       <slot name="sidebar-nav-before" />
 
-      <div v-for="item in sidebarGroups" :key="item.text" class="group">
+      <div
+        v-for="(item, index) in sidebarGroups"
+        :key="item.link ?? item.text ?? index"
+        class="group"
+      >
         <VPSidebarItem :item="item" :depth="0" />
       </div>
 

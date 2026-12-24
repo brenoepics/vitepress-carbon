@@ -37,6 +37,10 @@
     "./components": {
       "types": "./dist/types/theme/components/index.d.ts",
       "default": "./dist/theme/components/index.js"
+    },
+    "./without-fonts": {
+      "types": "./dist/types/without-fonts.d.ts",
+      "default": "./dist/without-fonts.js"
     }
   },
   "scripts": {
@@ -49,10 +53,10 @@
   "dependencies": {
     "@docsearch/css": "^4.7.0",
     "@docsearch/js": "^4.7.0",
+    "@docsearch/sidepanel-js": "^4.7.1",
     "@vueuse/core": "^14.4.0",
     "@vueuse/integrations": "^14.4.0",
     "focus-trap": "^7.8.0",
-    "mark.js": "^8.11.1",
     "minisearch": "^7.2.0",
     "vitepress-plugin-llms": "^1.14.0",
     "vue": "^3.5.43"
@@ -65,9 +69,13 @@
     "vue-tsc": "^3.3.11"
   },
   "peerDependencies": {
+    "vitepress": "^1.5.0 || ^2.0.0-alpha.21",
     "markdown-it-mathjax3": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
+    "vitepress": {
+      "optional": true
+    },
     "markdown-it-mathjax3": {
       "optional": true
     }

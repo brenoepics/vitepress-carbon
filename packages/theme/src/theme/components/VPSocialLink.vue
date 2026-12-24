@@ -1,29 +1,38 @@
 <script lang="ts" setup>
 import type { CarbonTheme } from '../CarbonTheme.js'
 import { computed } from 'vue'
+import { withBase } from 'vitepress'
+import { isExternal } from '../../shared'
+import VPIcon from './VPIcon.vue'
 import { icons } from '../support/socialIcons'
 
 const props = defineProps<{
   icon: CarbonTheme.SocialLinkIcon
   link: string
   ariaLabel?: string
+  target?: string
+  me?: boolean
 }>()
 
-const svg = computed(() => {
-  if (typeof props.icon === 'object') return props.icon.svg
-  return icons[props.icon]
+const qualifiedIcon = computed(() => {
+  const { icon } = props
+  if (typeof icon === 'object') return icon
+  // The bundled SVGs also work on VitePress 1, before its icon service.
+  if (Object.hasOwn(icons, icon))
+    return { svg: icons[icon as keyof typeof icons] }
+  return icon.includes(':') ? icon : `simple-icons:${icon}`
 })
 </script>
 
 <template>
   <a
     class="VPSocialLink no-icon"
-    :href="link"
-    :aria-label="ariaLabel ?? (typeof icon === 'string' ? icon : '')"
-    target="_blank"
-    rel="noopener"
-    v-html="svg"
+    :href="withBase(link)"
+    :aria-label="ariaLabel ?? (typeof icon === 'string' ? icon : link)"
+    :target="target ?? (isExternal(link) ? '_blank' : undefined)"
+    :rel="me ? 'me noopener' : 'noopener'"
   >
+    <VPIcon :icon="qualifiedIcon" aria-hidden="true" />
   </a>
 </template>
 
@@ -55,7 +64,7 @@ const svg = computed(() => {
   outline-offset: 1px;
 }
 
-.VPSocialLink > :deep(svg) {
+.VPSocialLink > .VPIcon {
   width: 20px;
   height: 20px;
   fill: currentColor;

@@ -85,12 +85,17 @@ watch(
   margin: 0 auto;
   padding-block: var(--vp-space-8) var(--vp-space-48);
   max-width: 30rem;
+  overflow-wrap: anywhere;
 }
 
 .menu + .translations,
 .menu + .appearance,
 .translations + .appearance {
   margin-top: 24px;
+}
+
+.social-links {
+  flex-wrap: wrap;
 }
 
 .menu + .social-links {

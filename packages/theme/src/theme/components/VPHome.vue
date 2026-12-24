@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import { useData } from '../composables/data'
 import VPHomeHero from './VPHomeHero.vue'
 import VPHomeFeatures from './VPHomeFeatures.vue'
+
+const { frontmatter, theme } = useData()
 </script>
 
 <template>
-  <main class="VPHome">
+  <main
+    class="VPHome"
+    :class="{ 'external-link-icon-enabled': theme.externalLinkIcon }"
+  >
     <slot name="home-hero-before" />
     <VPHomeHero>
       <template #home-hero-info-before
@@ -13,6 +19,9 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
       <template #home-hero-info><slot name="home-hero-info" /></template>
       <template #home-hero-info-after
         ><slot name="home-hero-info-after"
+      /></template>
+      <template #home-hero-actions-before-actions
+        ><slot name="home-hero-actions-before-actions"
       /></template>
       <template #home-hero-actions-after
         ><slot name="home-hero-actions-after"
@@ -25,9 +34,10 @@ import VPHomeFeatures from './VPHomeFeatures.vue'
     <VPHomeFeatures />
     <slot name="home-features-after" />
 
-    <div class="VPHomeContent">
+    <div v-if="frontmatter.markdownStyles !== false" class="VPHomeContent">
       <Content class="vp-doc" />
     </div>
+    <Content v-else />
   </main>
 </template>
 

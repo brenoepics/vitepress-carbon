@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import VPIconChevronDown from './icons/VPIconChevronDown.vue'
 import VPIconLanguages from './icons/VPIconLanguages.vue'
-import { useLanguages } from '../composables/langs'
+import { localeAttributes, useLanguages } from '../composables/langs'
 import VPLink from './VPLink.vue'
 
 const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
 const isOpen = ref(false)
+const id = useId()
 
 function toggle() {
   isOpen.value = !isOpen.value
@@ -19,39 +20,44 @@ function toggle() {
     class="VPNavScreenTranslations"
     :class="{ open: isOpen }"
   >
-    <button class="title" @click="toggle">
+    <button
+      type="button"
+      :aria-controls="id"
+      :aria-expanded="isOpen"
+      class="title"
+      @click="toggle"
+    >
       <VPIconLanguages class="icon lang" />
       {{ currentLang.label }}
       <VPIconChevronDown class="icon chevron" />
     </button>
 
-    <ul class="list">
+    <ul v-show="isOpen" :id="id" class="list">
       <li v-for="locale in localeLinks" :key="locale.link" class="item">
-        <VPLink class="link" :href="locale.link">{{ locale.text }}</VPLink>
+        <VPLink
+          class="link"
+          v-bind="localeAttributes(locale)"
+          :href="locale.link"
+          >{{ locale.text }}</VPLink
+        >
       </li>
     </ul>
   </div>
 </template>
 
 <style scoped>
-.VPNavScreenTranslations {
-  height: 24px;
-  overflow: hidden;
-}
-
-.VPNavScreenTranslations.open {
-  height: auto;
-}
-
 .title {
   display: flex;
   align-items: center;
-  font-size: 14px;
+  min-height: var(--vp-space-24);
+  font-size: var(--vp-font-size-sm);
+  line-height: 1.5;
   font-weight: 500;
   color: var(--vp-c-text-1);
 }
 
 .icon {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
   fill: currentColor;
@@ -70,8 +76,9 @@ function toggle() {
 }
 
 .link {
-  line-height: 32px;
-  font-size: 13px;
+  display: block;
+  line-height: var(--vp-space-32);
+  font-size: 0.8125rem;
   color: var(--vp-c-text-1);
 }
 </style>

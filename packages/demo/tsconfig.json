@@ -7,9 +7,18 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
+    "paths": {
+      "vitepress-carbon": ["../theme/src/index.ts"],
+      "vitepress-carbon/config": ["../theme/src/theme/config/baseConfig.ts"]
+    },
     "skipLibCheck": true
   },
 
-  "include": ["./src/**/*", "./.vitepress/**/*"],
+  "include": [
+    "./src/**/*",
+    "./.vitepress/**/*",
+    "../theme/src/shims.d.ts",
+    "../theme/vite-env.d.ts"
+  ],
   "exclude": ["./.vitepress/dist", "./.vitepress/cache", "./node_modules"]
 }

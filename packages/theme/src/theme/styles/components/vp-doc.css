@@ -1,21 +1,35 @@
-/* VitePress 2 uses scrollIntoView for fragment links. On phones the
-   navbar scrolls away, while the local menu stays above the article. */
-.vp-doc [id] {
+/* VitePress 1 measures a selector. VitePress 2 reads the scroll margin.
+   Both need the height of the bars that stay visible after scrolling. */
+.Layout {
   --vp-sticky-height: var(--vp-space-48);
-  scroll-margin-top: calc(
-    var(--vp-sticky-height) + var(--vp-layout-top-height, 0px) +
-      var(--vp-extra-scroll-margin, var(--vp-space-24))
-  );
 }
+
 @media (min-width: 768px) {
-  .vp-doc [id] {
+  .Layout {
     --vp-sticky-height: calc(var(--vp-nav-height) + var(--vp-space-48));
   }
 }
+
 @media (min-width: 1280px) {
-  .vp-doc [id] {
+  .Layout {
     --vp-sticky-height: var(--vp-nav-height);
   }
+}
+
+.vp-scroll-offset {
+  position: fixed;
+  top: calc(var(--vp-sticky-height) + var(--vp-layout-top-height, 0px));
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.vp-doc [id] {
+  scroll-margin-top: calc(
+    var(--vp-sticky-height, var(--vp-nav-height)) +
+      var(--vp-layout-top-height, 0px) +
+      var(--vp-extra-scroll-margin, var(--vp-space-24))
+  );
 }
 
 /**

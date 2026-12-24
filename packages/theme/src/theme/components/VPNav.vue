@@ -7,6 +7,7 @@ import { useNav } from '../composables/nav'
 import VPNavBar from './VPNavBar.vue'
 import VPNavScreen from './VPNavScreen.vue'
 
+const emit = defineEmits<(e: 'screen-change', open: boolean) => void>()
 const { isScreenOpen, closeScreen, toggleScreen } = useNav()
 const { frontmatter } = useData()
 
@@ -26,6 +27,7 @@ const { activate, deactivate } = useFocusTrap(header, {
 watch(
   isScreenOpen,
   (open) => {
+    emit('screen-change', open)
     if (open) activate()
     else deactivate()
   },

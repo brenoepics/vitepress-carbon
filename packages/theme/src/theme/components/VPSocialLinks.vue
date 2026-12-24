@@ -2,19 +2,25 @@
 import type { CarbonTheme } from '../CarbonTheme.js'
 import VPSocialLink from './VPSocialLink.vue'
 
-defineProps<{
-  links: CarbonTheme.SocialLink[]
-}>()
+withDefaults(
+  defineProps<{
+    links: CarbonTheme.SocialLink[]
+    me?: boolean
+  }>(),
+  { me: true }
+)
 </script>
 
 <template>
   <div class="VPSocialLinks">
     <VPSocialLink
-      v-for="{ link, icon, ariaLabel } in links"
+      v-for="{ link, icon, ariaLabel, target } in links"
       :key="link"
       :icon="icon"
       :link="link"
       :ariaLabel="ariaLabel"
+      :target="target"
+      :me="me"
     />
   </div>
 </template>
