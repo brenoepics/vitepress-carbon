@@ -31,6 +31,7 @@ beforeAll(async () => {
   await rm(demoDistDir, { recursive: true, force: true })
 
   await runPnpm(['--filter', 'vitepress-carbon', 'run', 'build'])
+  await runPnpm(['run', 'typecheck'])
   await runPnpm(['--filter', 'vitepress-carbon-demo', 'run', 'demo-build'])
 }, 600_000)
 
@@ -45,6 +46,20 @@ describe('theme and demo integration rendering', () => {
     await expect(
       access(path.join(themeDistDir, 'theme/config/baseConfig.js'))
     ).resolves.toBeUndefined()
+  })
+
+  test('ships declarations for each public entry and Vue components', async () => {
+    const entries = [
+      'index.d.ts',
+      'without-fonts.d.ts',
+      'theme/config/baseConfig.d.ts',
+      'theme/components/index.d.ts',
+      'theme/components/VPButton.vue.d.ts',
+      'theme/Layout.vue.d.ts'
+    ]
+    for (const entry of entries) {
+      await access(path.join(themeDistDir, 'types', entry))
+    }
   })
 
   test('renders the demo home page with theme chrome and custom content', async () => {
@@ -64,7 +79,10 @@ describe('theme and demo integration rendering', () => {
     expect(html).toContain('Carbon is a VitePress theme for teams')
     expect(html).toContain('VPDocAside')
     expect(html).toContain('On this page')
-    expect(html).toContain('href="#installation" class="vp-outline-li')
+    const installation = html
+      .match(/<a [^>]*class="vp-outline-li"[^>]*>/g)
+      ?.find((link) => link.includes('href="#installation"'))
+    expect(installation).toContain('title="Installation"')
     expect(html).toContain('Getting Started')
     expect(html).toContain('create a repository from the Carbon template')
   })

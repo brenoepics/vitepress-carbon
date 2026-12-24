@@ -10,6 +10,24 @@ const { site, theme } = useData()
 const { hasSidebar } = useSidebar()
 const { currentLang } = useLanguages()
 
+// Use the rendered text of trusted siteTitle markup for the tooltip. This
+// preserves entities and nested formatting without parsing HTML a second time.
+function vFullTitle(link: HTMLAnchorElement) {
+  const text = link.querySelector('.nav-bar-title-text')?.textContent?.trim()
+  if (text) link.title = text
+  else link.removeAttribute('title')
+}
+
+const logoLabel = computed(() => {
+  const logo = theme.value.logo
+  if (
+    (theme.value.siteTitle ?? site.value.title) ||
+    (typeof logo === 'object' && logo.alt)
+  )
+    return undefined
+  return site.value.title
+})
+
 const link = computed(() =>
   typeof theme.value.logoLink === 'string'
     ? theme.value.logoLink
@@ -36,14 +54,22 @@ const target = computed(() =>
       :href="link ?? normalizeLink(currentLang.link)"
       :rel="rel"
       :target="target"
+      v-full-title
+      :aria-label="logoLabel"
     >
       <slot name="nav-bar-title-before" />
       <VPImage v-if="theme.logo" class="logo" :image="theme.logo" />
-      <template v-if="theme.siteTitle"
-        ><span class="nav-bar-title-text">{{ theme.siteTitle }}</span></template
-      >
-      <template v-else-if="theme.siteTitle === undefined"
-        ><span class="nav-bar-title-text">{{ site.title }}</span></template
+      <span
+        v-if="theme.siteTitle"
+        class="nav-bar-title-text"
+        dir="auto"
+        v-html="theme.siteTitle"
+      />
+      <span
+        v-else-if="theme.siteTitle === undefined"
+        class="nav-bar-title-text"
+        dir="auto"
+        >{{ site.title }}</span
       >
       <slot name="nav-bar-title-after" />
     </a>

@@ -19,7 +19,9 @@ const activeLink = useActiveAnchor(container, headers)
     class="VPDocAsideOutline has-outline"
     :aria-label="resolveTitle(theme)"
   >
-    <div class="outline-title">{{ resolveTitle(theme) }}</div>
+    <div class="outline-title" role="heading" aria-level="2">
+      {{ resolveTitle(theme) }}
+    </div>
     <VPDocOutlineItem
       :key="page.relativePath"
       :headers="headers"

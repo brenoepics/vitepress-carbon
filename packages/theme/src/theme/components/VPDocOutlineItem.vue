@@ -28,12 +28,13 @@ function focusHeading(event: MouseEvent, link: string) {
       <div class="vp-outline-item">
         <a
           :href="link"
+          :title="title"
           class="vp-outline-li"
           :class="{ active: activeLink === link }"
           :aria-current="activeLink === link ? 'location' : undefined"
           @click="focusHeading($event, link)"
         >
-          <span class="outline-link">{{ title }}</span>
+          <span class="outline-link" dir="auto">{{ title }}</span>
         </a>
         <button
           v-if="root && children?.length"

@@ -16,11 +16,12 @@ interface Props {
   data?: Sponsors[] | Sponsor[]
 }
 const props = withDefaults(defineProps<Props>(), {
-  mode: 'normal'
+  mode: 'normal',
+  data: () => []
 })
 
 const sponsors = computed(() => {
-  const isSponsors = props.data?.some((s) => {
+  const isSponsors = props.data.some((s) => {
     return 'items' in s
   })
 

@@ -1,15 +1,20 @@
 <script lang="ts" setup>
-/* oxlint-disable @typescript-eslint/no-explicit-any */
+import type { CarbonTheme } from '../CarbonTheme.js'
+import { useData } from '../composables/data'
+import { useActiveNavGroup } from '../composables/nav'
 import { ref, useId } from 'vue'
 import VPIconChevronDown from './icons/VPIconChevronDown.vue'
 import VPNavScreenMenuGroupLink from './VPNavScreenMenuGroupLink.vue'
 import VPNavScreenMenuGroupSection from './VPNavScreenMenuGroupSection.vue'
 
-defineProps<{
+const props = defineProps<{
   text: string
-  items: any[]
+  items: CarbonTheme.NavItemWithChildren['items']
+  activeMatch?: string
 }>()
 
+const { theme } = useData()
+const active = useActiveNavGroup(() => props)
 const isOpen = ref(false)
 
 const groupId = useId()
@@ -20,7 +25,7 @@ function toggle() {
 </script>
 
 <template>
-  <div class="VPNavScreenMenuGroup" :class="{ open: isOpen }">
+  <div class="VPNavScreenMenuGroup" :class="{ open: isOpen, active }">
     <button
       type="button"
       class="button"
@@ -28,16 +33,25 @@ function toggle() {
       :aria-expanded="isOpen"
       @click="toggle"
     >
-      <span class="button-text" v-html="text"></span>
+      <span v-if="text" class="button-text" dir="auto" v-html="text"></span>
+      <span v-else class="button-text" dir="auto">{{
+        theme.extraMenuLabel || 'More options'
+      }}</span>
       <VPIconChevronDown class="button-icon" />
     </button>
 
     <div v-show="isOpen" :id="groupId" class="items">
-      <template v-for="item in items" :key="item.text">
+      <template v-for="(item, index) in items" :key="index">
         <div v-if="'link' in item" :key="item.text" class="item">
           <VPNavScreenMenuGroupLink :item="item" />
         </div>
 
+        <component
+          v-else-if="'component' in item"
+          :is="item.component"
+          v-bind="item.props"
+          screen-menu
+        />
         <div v-else class="group">
           <VPNavScreenMenuGroupSection :text="item.text" :items="item.items" />
         </div>
@@ -75,13 +89,14 @@ function toggle() {
   overflow-wrap: anywhere;
   text-align: start;
   width: 100%;
-  line-height: 24px;
-  font-size: 14px;
+  line-height: var(--vp-space-24);
+  font-size: var(--vp-font-size-sm);
   font-weight: 500;
   color: var(--vp-c-text-1);
   transition: color 0.25s;
 }
 
+.VPNavScreenMenuGroup.active .button,
 .button:hover {
   color: var(--vp-c-brand-1);
 }

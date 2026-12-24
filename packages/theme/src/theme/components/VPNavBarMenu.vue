@@ -3,27 +3,32 @@ import { useData } from '../composables/data'
 import VPNavBarMenuLink from './VPNavBarMenuLink.vue'
 import VPNavBarMenuGroup from './VPNavBarMenuGroup.vue'
 
+withDefaults(defineProps<{ count?: number }>(), { count: Infinity })
 const { theme } = useData()
 </script>
 
 <template>
   <nav
-    v-if="theme.nav"
-    aria-labelledby="main-nav-aria-label"
+    v-if="theme.nav?.length"
+    :aria-label="theme.navMenuLabel || 'Main Navigation'"
     class="VPNavBarMenu"
   >
-    <span id="main-nav-aria-label" class="visually-hidden">
-      Main Navigation
-    </span>
-    <template v-for="item in theme.nav" :key="JSON.stringify(item)">
-      <VPNavBarMenuLink v-if="'link' in item" :item="item" />
-      <component
-        v-else-if="'component' in item"
-        :is="item.component"
-        v-bind="item.props"
-      />
-      <VPNavBarMenuGroup v-else :item="item" />
-    </template>
+    <ul class="nav-items">
+      <li
+        v-for="(item, index) in theme.nav"
+        :key="index"
+        class="nav-entry"
+        :class="{ collapsed: index >= count }"
+      >
+        <VPNavBarMenuLink v-if="'link' in item" :item="item" />
+        <component
+          v-else-if="'component' in item"
+          :is="item.component"
+          v-bind="item.props"
+        />
+        <VPNavBarMenuGroup v-else :item="item" />
+      </li>
+    </ul>
   </nav>
 </template>
 
@@ -37,17 +42,34 @@ const { theme } = useData()
     display: flex;
     align-items: center;
     min-width: 0;
+  }
+
+  .nav-items {
+    display: flex;
+    align-items: center;
     gap: var(--vp-space-4);
+  }
+
+  .nav-entry {
+    width: max-content;
+    flex: none;
+  }
+
+  .nav-entry.collapsed {
+    position: absolute;
+    inset-inline-end: 100%;
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 
-.VPNavBarMenu > .active {
+.nav-entry > .active {
   position: relative;
   color: var(--vp-c-nav-title);
   font-weight: 600;
 }
 
-.VPNavBarMenu > .active::after {
+.nav-entry > .active::after {
   content: '';
   position: absolute;
   inset-inline: 0;

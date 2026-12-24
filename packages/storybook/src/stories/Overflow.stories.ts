@@ -57,12 +57,18 @@ function docTitleStory(title: string, label: string): StoryObj {
   }
 }
 
-export const UnbreakableToken = docTitleStory(UNBREAKABLE_TITLE, 'unbreakable')
-export const LongSentence = docTitleStory(LONG_SENTENCE_TITLE, 'long sentence')
-export const UrlShaped = docTitleStory(URL_TITLE, 'URL shaped')
-export const Cjk = docTitleStory(CJK_TITLE, 'CJK')
-export const RightToLeft = docTitleStory(RTL_TITLE, 'right-to-left')
-export const Emoji = docTitleStory(EMOJI_TITLE, 'emoji clusters')
+export const UnbreakableToken: StoryObj = docTitleStory(
+  UNBREAKABLE_TITLE,
+  'unbreakable'
+)
+export const LongSentence: StoryObj = docTitleStory(
+  LONG_SENTENCE_TITLE,
+  'long sentence'
+)
+export const UrlShaped: StoryObj = docTitleStory(URL_TITLE, 'URL shaped')
+export const Cjk: StoryObj = docTitleStory(CJK_TITLE, 'CJK')
+export const RightToLeft: StoryObj = docTitleStory(RTL_TITLE, 'right-to-left')
+export const Emoji: StoryObj = docTitleStory(EMOJI_TITLE, 'emoji clusters')
 
 /**
  * The degradation case: too narrow for the title *and* the actions. The row

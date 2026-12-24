@@ -1,13 +1,15 @@
 <script lang="ts" setup>
+import { useData } from '../composables/data'
 import { useRoute } from 'vitepress'
 import { ref, watch } from 'vue'
 
 const route = useRoute()
-const backToTop = ref()
+const { theme } = useData()
+const backToTop = ref<HTMLElement>()
 
 watch(
   () => route.path,
-  () => backToTop.value.focus()
+  () => backToTop.value?.focus({ preventScroll: true })
 )
 
 function focusOnTargetAnchor({ target }: Event) {
@@ -27,6 +29,8 @@ function focusOnTargetAnchor({ target }: Event) {
     window.scrollTo(0, 0)
   }
 }
+
+defineProps<{ inert?: boolean }>()
 </script>
 
 <template>
@@ -34,9 +38,10 @@ function focusOnTargetAnchor({ target }: Event) {
   <a
     href="#VPContent"
     class="VPSkipLink visually-hidden"
+    :inert="inert"
     @click="focusOnTargetAnchor"
   >
-    Skip to content
+    {{ theme.skipToContentLabel ?? 'Skip to content' }}
   </a>
 </template>
 

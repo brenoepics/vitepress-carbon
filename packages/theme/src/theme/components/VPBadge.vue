@@ -1,7 +1,14 @@
 <script setup lang="ts">
 interface Props {
   text?: string
-  type?: 'info' | 'tip' | 'warning' | 'danger'
+  type?:
+    | 'info'
+    | 'note'
+    | 'tip'
+    | 'important'
+    | 'caution'
+    | 'warning'
+    | 'danger'
 }
 withDefaults(defineProps<Props>(), {
   type: 'tip'
@@ -9,7 +16,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <span class="VPBadge" :class="type">
+  <span class="VPBadge" :class="type" dir="auto">
     <slot>{{ text }}</slot>
   </span>
 </template>
@@ -17,7 +24,7 @@ withDefaults(defineProps<Props>(), {
 <style>
 .VPBadge {
   display: inline-block;
-  margin-left: 2px;
+  margin-inline-start: var(--vp-space-2);
   border: 1px solid transparent;
   border-radius: 12px;
   padding: 0 10px;
@@ -82,5 +89,23 @@ withDefaults(defineProps<Props>(), {
   border-color: var(--vp-badge-danger-border);
   color: var(--vp-badge-danger-text);
   background-color: var(--vp-badge-danger-bg);
+}
+
+.VPBadge.note {
+  border-color: var(--vp-badge-note-border);
+  color: var(--vp-badge-note-text);
+  background-color: var(--vp-badge-note-bg);
+}
+
+.VPBadge.important {
+  border-color: var(--vp-badge-important-border);
+  color: var(--vp-badge-important-text);
+  background-color: var(--vp-badge-important-bg);
+}
+
+.VPBadge.caution {
+  border-color: var(--vp-badge-caution-border);
+  color: var(--vp-badge-caution-text);
+  background-color: var(--vp-badge-caution-bg);
 }
 </style>

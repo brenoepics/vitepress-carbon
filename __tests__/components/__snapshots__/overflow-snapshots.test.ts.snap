@@ -1,8 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`overflow snapshots > VPBadge markup with oversized text > VPBadge 1`] = `"<span class="VPBadge tip">«unbreakable:340»</span>"`;
+exports[`overflow snapshots > VPBadge markup with oversized text > VPBadge 1`] = `"<span class="VPBadge tip" dir="auto">«unbreakable:340»</span>"`;
 
-exports[`overflow snapshots > VPButton markup with oversized text > VPButton 1`] = `"<a class="VPButton medium brand" href="/guide/introduction.html">«unbreakable:340»</a>"`;
+exports[`overflow snapshots > VPButton markup with oversized text > VPButton 1`] = `"<a class="VPButton no-icon medium brand" href="/guide/introduction.html">«unbreakable:340»</a>"`;
 
 exports[`overflow snapshots > VPDoc markup with oversized text > VPDoc 1`] = `
 "<div class="content-top">
@@ -64,7 +64,9 @@ exports[`overflow snapshots > VPDoc overflow stylesheet > VPDoc 1`] = `
 
 exports[`overflow snapshots > VPDocFooter markup with oversized text > VPDocFooter 1`] = `
 "<footer class="VPDocFooter">
-<p class="VPLastUpdated">Last updated: <time datetime="2023-11-14T22:13:20.000Z">
+<p class="VPLastUpdated">
+<bdi>Last updated:</bdi>
+<time dir="auto" datetime="2023-11-14T22:13:20.000Z">
 </time>
 </p>
 <nav aria-label="Page navigation" class="prev-next has-prev has-next">
@@ -76,7 +78,7 @@ exports[`overflow snapshots > VPDocFooter markup with oversized text > VPDocFoot
 <path d="M7.78 12.78a.75.75 0 0 1-1.06 0L2.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 1 1 1.06 1.06L4.81 7.25H13.5a.75.75 0 0 1 0 1.5H4.81l2.97 2.97a.75.75 0 0 1 0 1.06Z">
 </path>
 </svg>
-<span class="title">«unbreakable:340»</span>
+<span class="title" dir="auto">«unbreakable:340»</span>
 </span>
 </a>
 </div>
@@ -84,7 +86,7 @@ exports[`overflow snapshots > VPDocFooter markup with oversized text > VPDocFoot
 <a class="VPLink link pager-link next" href="/guide/configuration.html">
 <span class="desc">Next page</span>
 <span class="title-row">
-<span class="title">Configuration</span>
+<span class="title" dir="auto">Configuration</span>
 <svg aria-hidden="true" class="pager-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
 <path d="M8.22 12.78a.75.75 0 0 0 1.06 0l4.25-4.25a.75.75 0 0 0 0-1.06L9.28 3.22a.75.75 0 1 0-1.06 1.06l2.97 2.97H2.5a.75.75 0 0 0 0 1.5h8.69l-2.97 2.97a.75.75 0 0 0 0 1.06Z">
 </path>
@@ -109,8 +111,8 @@ exports[`overflow snapshots > VPDocOutlineItem markup with oversized text > VPDo
 "<ul class="VPDocOutlineItem root">
 <li>
 <div class="vp-outline-item">
-<a href="#one" class="vp-outline-li">
-<span class="outline-link">«unbreakable:340»</span>
+<a href="#one" title="«unbreakable:340»" class="vp-outline-li">
+<span class="outline-link" dir="auto">«unbreakable:340»</span>
 </a>
 <!--v-if-->
 </div>
@@ -118,8 +120,8 @@ exports[`overflow snapshots > VPDocOutlineItem markup with oversized text > VPDo
 </li>
 <li>
 <div class="vp-outline-item">
-<a href="#two" class="vp-outline-li">
-<span class="outline-link">«longSentence:1990»</span>
+<a href="#two" title="«longSentence:1990»" class="vp-outline-li">
+<span class="outline-link" dir="auto">«longSentence:1990»</span>
 </a>
 <!--v-if-->
 </div>
@@ -130,96 +132,74 @@ exports[`overflow snapshots > VPDocOutlineItem markup with oversized text > VPDo
 
 exports[`overflow snapshots > VPFeature markup with oversized text > VPFeature 1`] = `
 "<div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
-<div class="VPLink link no-icon vp-link" href="/guide/introduction.html">
+<a class="VPLink link no-icon vp-link" href="/guide/introduction.html">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«unbreakable:340»</h2>
+<h2 class="title" dir="auto">«unbreakable:340»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
-<a class="VPLink link no-icon link-text" href="/guide/introduction.html">«url:570» <svg xmlns="http://www.w3.org/2000/svg" class="link-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<span class="link-text">
+<bdi>«url:570»</bdi>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="link-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
 <path fill="currentColor" d="M7.28033 3.21967C6.98744 2.92678 6.51256 2.92678 6.21967 3.21967C5.92678 3.51256 5.92678 3.98744 6.21967 4.28033L7.28033 3.21967ZM11 8L11.5303 8.53033C11.8232 8.23744 11.8232 7.76256 11.5303 7.46967L11 8ZM6.21967 11.7197C5.92678 12.0126 5.92678 12.4874 6.21967 12.7803C6.51256 13.0732 6.98744 13.0732 7.28033 12.7803L6.21967 11.7197ZM6.21967 4.28033L10.4697 8.53033L11.5303 7.46967L7.28033 3.21967L6.21967 4.28033ZM10.4697 7.46967L6.21967 11.7197L7.28033 12.7803L11.5303 8.53033L10.4697 7.46967Z">
 </path>
 <path class="link-arrow-icon" stroke="currentColor" d="M1.75 8H11" stroke-width="1.5" stroke-linecap="round">
 </path>
 </svg>
+</span>
 </a>
-</div>
 </div>"
 `;
 
 exports[`overflow snapshots > VPFeatures markup with oversized text > VPFeatures 1`] = `
 "<div class="VPFeatures">
 <div class="container">
-<div class="items grid-3">
-<div class="item">
+<ul class="items grid-3">
+<li class="item grid-3">
 <div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
 <div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«unbreakable:340»</h2>
+<h2 class="title" dir="auto">«unbreakable:340»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <!--v-if-->
 </div>
 </div>
-</div>
-<div class="item">
+</li>
+<li class="item grid-3">
 <div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
 <div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«longSentence:1990»</h2>
+<h2 class="title" dir="auto">«longSentence:1990»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <!--v-if-->
 </div>
 </div>
-</div>
-<div class="item">
+</li>
+<li class="item grid-3">
 <div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
 <div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«url:570»</h2>
+<h2 class="title" dir="auto">«url:570»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <!--v-if-->
 </div>
 </div>
-</div>
-</div>
+</li>
+</ul>
 </div>
 </div>"
 `;
@@ -230,14 +210,16 @@ exports[`overflow snapshots > VPHero markup with oversized text > VPHero 1`] = `
 <div class="main">
 <!--v-if-->
 <div class="home-hero">
-<h1 class="name">
+<h1 class="heading">
+<span class="name" dir="auto">
 <span class="clip">«unbreakable:340»</span>
+</span>
+<span class="text" dir="auto">«longSentence:1990»</span>
 </h1>
-<p class="text">«longSentence:1990»</p>
-<p class="tagline">«paragraph:1655»</p>
+<p class="tagline" dir="auto">«paragraph:1655»</p>
 <div class="actions">
 <div class="action">
-<a class="VPButton medium brand" href="/guide/introduction.html">«url:570»</a>
+<a class="VPButton no-icon medium brand" href="/guide/introduction.html">«url:570»</a>
 </div>
 </div>
 </div>
@@ -256,10 +238,14 @@ exports[`overflow snapshots > VPMenuGroup markup with oversized text > VPMenuGro
 "<div class="VPMenuGroup">
 <p class="title">«longSentence:1990»</p>
 <div class="VPMenuLink">
-<a class="VPLink link active" href="/guide/introduction.html">«unbreakable:340»</a>
+<a class="VPLink link active" href="/guide/introduction.html" aria-current="page">
+<span dir="auto">«unbreakable:340»</span>
+</a>
 </div>
 <div class="VPMenuLink">
-<a class="VPLink link" href="/guide/configuration.html">«url:570»</a>
+<a class="VPLink link" href="/guide/configuration.html">
+<span dir="auto">«url:570»</span>
+</a>
 </div>
 </div>"
 `;
@@ -267,14 +253,14 @@ exports[`overflow snapshots > VPMenuGroup markup with oversized text > VPMenuGro
 exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSidebarItem 1`] = `
 "<section class="VPSidebarItem level-0 has-active">
 <div class="item">
-<h2 class="text">«longSentence:1990»</h2>
+<h2 class="text" dir="auto">«longSentence:1990»</h2>
 <!--v-if-->
 </div>
 <div class="items">
-<div class="VPSidebarItem level-1 is-link">
+<div class="VPSidebarItem level-1 is-link is-active has-active">
 <div class="item">
-<a class="VPLink link" href="/guide/introduction.html">
-<p class="text">«unbreakable:340»</p>
+<a class="VPLink link" href="/guide/introduction.html" aria-current="page">
+<p class="text" dir="auto">«unbreakable:340»</p>
 </a>
 <!--v-if-->
 </div>
@@ -283,7 +269,7 @@ exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSideb
 <div class="VPSidebarItem level-1 is-link">
 <div class="item">
 <a class="VPLink link" href="/guide/getting-started.html">
-<p class="text">«url:570»</p>
+<p class="text" dir="auto">«url:570»</p>
 </a>
 <!--v-if-->
 </div>
@@ -292,7 +278,7 @@ exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSideb
 <div class="VPSidebarItem level-1 is-link">
 <div class="item">
 <a class="VPLink link" href="/guide/configuration.html">
-<p class="text">Configuration</p>
+<p class="text" dir="auto">Configuration</p>
 </a>
 <!--v-if-->
 </div>
@@ -304,27 +290,35 @@ exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSideb
 
 exports[`overflow snapshots > VPTeamMembers markup with oversized text > VPTeamMembers 1`] = `
 "<div class="VPTeamMembers medium count-1">
-<div class="container">
-<div class="item">
+<ul class="container">
+<li class="item">
 <article class="VPTeamMembersItem medium">
 <div class="profile">
 <figure class="avatar">
-<img class="avatar-img" src="https://www.github.com/brenoepics.png" alt="«unbreakable:340»">
+<img class="avatar-img" src="https://www.github.com/brenoepics.png" loading="lazy" decoding="async" alt="«unbreakable:340»">
 </figure>
 <div class="data">
-<h1 class="name">«unbreakable:340»</h1>
+<h1 class="name">
+<bdi>«unbreakable:340»</bdi>
+</h1>
 <p class="affiliation">
-<span class="title">«longSentence:1990»</span>
+<span class="title">
+<bdi>«longSentence:1990»</bdi>
+</span>
 <span class="at"> @ </span>
-<a class="VPLink link vp-external-link-icon no-icon org link" href="https://example.com" target="_blank" rel="noreferrer">«url:570»</a>
+<a class="VPLink link vp-external-link-icon no-icon org link" href="https://example.com" target="_blank" rel="noreferrer">
+<bdi>«url:570»</bdi>
+</a>
 </p>
-<p class="desc">«paragraph:1655»</p>
+<p class="desc">
+<bdi>«paragraph:1655»</bdi>
+</p>
 <!--v-if-->
 </div>
 </div>
 <!--v-if-->
 </article>
-</div>
-</div>
+</li>
+</ul>
 </div>"
 `;

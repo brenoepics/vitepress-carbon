@@ -23,13 +23,13 @@ defineOptions({ inheritAttrs: false })
       <VPImage
         class="dark"
         :image="image.dark"
-        :alt="image.alt"
+        :alt="alt ?? image.alt"
         v-bind="$attrs"
       />
       <VPImage
         class="light"
         :image="image.light"
-        :alt="image.alt"
+        :alt="alt ?? image.alt"
         v-bind="$attrs"
       />
     </template>
@@ -40,7 +40,7 @@ defineOptions({ inheritAttrs: false })
 html:not(.dark) .VPImage.dark {
   display: none;
 }
-.dark .VPImage.light {
+html.dark .VPImage.light {
   display: none;
 }
 </style>

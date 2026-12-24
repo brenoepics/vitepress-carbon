@@ -62,6 +62,8 @@ export interface ThemeConfig {
    */
   editLink?: EditLink
 
+  /** @deprecated Use lastUpdated.text instead. */
+  lastUpdatedText?: string
   lastUpdated?: LastUpdatedOptions
 
   /**
@@ -117,9 +119,19 @@ export interface ThemeConfig {
    */
   langMenuLabel?: string
 
+  skipToContentLabel?: string
+
+  /** Accessible labels for desktop, mobile and overflow navigation. */
+  navMenuLabel?: string
+  mobileMenuLabel?: string
+  extraMenuLabel?: string
+
   search?:
     | { provider: 'local'; options?: CarbonTheme.LocalSearchOptions }
     | { provider: 'algolia'; options: CarbonTheme.AlgoliaSearchOptions }
+
+  /** @deprecated Use search with provider 'algolia' instead. */
+  algolia?: CarbonTheme.AlgoliaSearchOptions
 
   /**
    * The carbon ads options. Leave it undefined to disable the ads feature.
@@ -127,11 +139,11 @@ export interface ThemeConfig {
   carbonAds?: CarbonAdsOptions
 
   /**
-   * Changing locale when current url is `/foo` will redirect to `/locale/foo`.
+   * Use the corresponding page, the locale home (false) or a custom URL resolver.
    *
    * @default true
    */
-  i18nRouting?: boolean
+  i18nRouting?: boolean | CarbonTheme.I18nRouting
 
   /**
    * Show external link icon in Markdown links.
@@ -140,41 +152,18 @@ export interface ThemeConfig {
    */
   externalLinkIcon?: boolean
 
+  /** Use a red, orange, yellow scale for danger, warning and caution. */
+  gradedContainers?: boolean
+
   /**
    * Customize text of 404 page.
    */
   notFound?: NotFoundOptions
 }
 
-export interface NavItemWithLink {
-  text: string
-  link: string
-  items?: never
-
-  /**
-   * `activeMatch` is expected to be a regex string. We can't use actual
-   * RegExp object here because it isn't serializable
-   */
-  activeMatch?: string
-  rel?: string
-  target?: string
-}
-
-export interface NavItemChildren {
-  text?: string
-  items: NavItemWithLink[]
-}
-
-export interface NavItemWithChildren {
-  text?: string
-  items: (NavItemChildren | NavItemWithLink)[]
-
-  /**
-   * `activeMatch` is expected to be a regex string. We can't use actual
-   * RegExp object here because it isn't serializable
-   */
-  activeMatch?: string
-}
+export type NavItemWithLink = CarbonTheme.NavItemWithLink
+export type NavItemChildren = CarbonTheme.NavItemChildren
+export type NavItemWithChildren = CarbonTheme.NavItemWithChildren
 
 // image ---------------------------------------------------------------------
 
@@ -369,29 +358,13 @@ export interface LlmsOptions {
 
 // social link ---------------------------------------------------------------
 
-export interface SocialLink {
-  icon: SocialLinkIcon
-  link: string
-  ariaLabel?: string
-}
-
-export type SocialLinkIcon =
-  | 'discord'
-  | 'facebook'
-  | 'github'
-  | 'instagram'
-  | 'linkedin'
-  | 'mastodon'
-  | 'npm'
-  | 'slack'
-  | 'twitter'
-  | 'x'
-  | 'youtube'
-  | { svg: string }
+export type SocialLink = CarbonTheme.SocialLink
+export type SocialLinkIcon = CarbonTheme.SocialLinkIcon
 
 // footer --------------------------------------------------------------------
 
 export interface Footer {
+  action?: CarbonTheme.Footer['action']
   message?: string
   copyright?: string
 }
@@ -441,6 +414,7 @@ export interface Outline {
 export interface CarbonAdsOptions {
   code: string
   placement: string
+  format?: 'classic' | 'responsive' | 'cover'
 }
 
 // last updated --------------------------------------------------------------
@@ -479,6 +453,7 @@ export interface NotFoundOptions {
    * @default "But if you don't change your direction, and if you keep looking, you may end up where you are heading."
    */
   quote?: string
+  link?: string
 
   /**
    * Set aria label for home link.

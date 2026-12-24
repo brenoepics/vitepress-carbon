@@ -28,7 +28,14 @@ page** for the section outline.
 
 ## Installation
 
-The theme and CLI require Node.js 22.18.0 or newer.
+The theme and CLI require Node.js 22.18.0 or newer. The demo uses VitePress
+1.6.4. Carbon also supports the VitePress 2.0.0-alpha.21 prerelease.
+Existing sites can keep `import { VPCarbon } from 'vitepress-carbon'`.
+The default export registers `<Badge>` when available. For system fonts,
+use `vitepress-carbon/without-fonts`. See the [configuration guide](packages/demo/src/guide/configuration.md)
+for search, accessibility labels and layout options. The
+[VitePress feature comparison](docs/vitepress-compatibility.md) covers the v2 APIs,
+Carbon defaults and strict TypeScript setup.
 
 To create a GitHub project with VitePress Carbon
 theme, [click here](https://github.com/new?template_name=carbon-starter&template_owner=brenoepics).

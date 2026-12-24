@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { useScrollLock } from '@vueuse/core'
-import { inBrowser } from 'vitepress'
+import { useBodyScrollLock } from '../composables/scroll-lock'
 import { watch } from 'vue'
 import VPNavScreenAppearance from './VPNavScreenAppearance.vue'
 import VPNavScreenMenu from './VPNavScreenMenu.vue'
@@ -11,7 +10,7 @@ const props = defineProps<{
   open: boolean
 }>()
 
-const isLocked = useScrollLock(inBrowser ? document.body : null)
+const isLocked = useBodyScrollLock()
 watch(
   () => props.open,
   (open) => {
@@ -85,12 +84,17 @@ watch(
   margin: 0 auto;
   padding-block: var(--vp-space-8) var(--vp-space-48);
   max-width: 30rem;
+  overflow-wrap: anywhere;
 }
 
 .menu + .translations,
 .menu + .appearance,
 .translations + .appearance {
   margin-top: 24px;
+}
+
+.social-links {
+  flex-wrap: wrap;
 }
 
 .menu + .social-links {

@@ -12,12 +12,16 @@ point:
 import { VPButton, VPBadge, VPTeamMembers } from 'vitepress-carbon/components'
 ```
 
-::: info No global registration
-Unlike the VitePress default theme, Carbon does **not** register any component
-globally. To use a component you either import it locally in a `<script setup>`
-block, or register it yourself in `enhanceApp` (see
-[Registering components globally](#registering-components-globally)).
-:::
+## Choose how to import components
+
+The named `VPCarbon` theme leaves registration to you. Import components in a
+page or [register them globally](#registering-components-globally) in your theme.
+To use VitePress’s `<Badge>` shorthand across your site, export Carbon’s default
+theme from `.vitepress/theme/index.ts`. It preserves an existing `Badge` registration.
+
+```ts
+export { default } from 'vitepress-carbon'
+```
 
 ## Using components in Markdown
 
@@ -90,20 +94,28 @@ A link-styled button. Renders an `<a>` when `href` is set, otherwise a
 />
 ```
 
-| Prop     | Type                            | Default      | Description                                 |
-| -------- | ------------------------------- | ------------ | ------------------------------------------- |
-| `text`   | `string`                        | — (required) | The button label.                           |
-| `href`   | `string`                        | `undefined`  | Destination URL. Renders an `<a>` when set. |
-| `theme`  | `'brand' \| 'alt' \| 'sponsor'` | `'brand'`    | Visual style.                               |
-| `size`   | `'medium' \| 'big'`             | `'medium'`   | Button size.                                |
-| `tag`    | `string`                        | `undefined`  | Force a specific HTML tag.                  |
-| `target` | `string`                        | auto         | Link target. Auto-set for external links.   |
-| `rel`    | `string`                        | auto         | Link rel. Auto-set for external links.      |
+| Prop     | Type                            | Default     | Description                                  |
+| -------- | ------------------------------- | ----------- | -------------------------------------------- |
+| `text`   | `string`                        | `undefined` | Button label. The default slot overrides it. |
+| `href`   | `string`                        | `undefined` | Destination URL. Renders an `<a>` when set.  |
+| `theme`  | `'brand' \| 'alt' \| 'sponsor'` | `'brand'`   | Visual style.                                |
+| `size`   | `'medium' \| 'big'`             | `'medium'`  | Button size.                                 |
+| `tag`    | `string`                        | `undefined` | Force a specific HTML tag.                   |
+| `target` | `string`                        | auto        | Link target. Auto-set for external links.    |
+| `rel`    | `string`                        | auto        | Link rel. Auto-set for external links.       |
 
 ### VPBadge
 
 A small inline badge, useful next to headings to mark new or deprecated
 features.
+
+<div class="live-example">
+  <VPBadge type="note">Note</VPBadge>
+  <VPBadge type="tip">Tip</VPBadge>
+  <VPBadge type="important">Important</VPBadge>
+  <VPBadge type="warning">Warning</VPBadge>
+  <VPBadge type="caution">Caution</VPBadge>
+</div>
 
 ```vue
 ### My Feature
@@ -111,10 +123,10 @@ features.
 <VPBadge type="danger">deprecated</VPBadge>
 ```
 
-| Prop   | Type                                       | Default     | Description                                 |
-| ------ | ------------------------------------------ | ----------- | ------------------------------------------- |
-| `text` | `string`                                   | `undefined` | Badge label. The default slot overrides it. |
-| `type` | `'info' \| 'tip' \| 'warning' \| 'danger'` | `'tip'`     | Color variant.                              |
+| Prop   | Type                                                                             | Default     | Description                                 |
+| ------ | -------------------------------------------------------------------------------- | ----------- | ------------------------------------------- |
+| `text` | `string`                                                                         | `undefined` | Badge label. The default slot overrides it. |
+| `type` | `'info' \| 'note' \| 'tip' \| 'important' \| 'warning' \| 'caution' \| 'danger'` | `'tip'`     | Color variant.                              |
 
 ### VPImage
 
@@ -190,14 +202,14 @@ const features = [
 
 Each feature item supports:
 
-| Field            | Type                                         | Description                                   |
-| ---------------- | -------------------------------------------- | --------------------------------------------- |
-| `title`          | `string`                                     | Card title (required).                        |
-| `details`        | `string`                                     | Card body text (required). Supports raw HTML. |
-| `icon`           | `string \| { src, alt? } \| { light, dark }` | Emoji, raw SVG string, or image source(s).    |
-| `link`           | `string`                                     | Makes the whole card a link.                  |
-| `linkText`       | `string`                                     | Call-to-action text shown at the card bottom. |
-| `rel` / `target` | `string`                                     | Link attributes.                              |
+| Field            | Type                                         | Description                                         |
+| ---------------- | -------------------------------------------- | --------------------------------------------------- |
+| `title`          | `string`                                     | Card title (required).                              |
+| `details`        | `string \| string[]`                         | Optional paragraph or list. Only pass trusted HTML. |
+| `icon`           | `string \| { src, alt? } \| { light, dark }` | Emoji, raw SVG string, or image source(s).          |
+| `link`           | `string`                                     | Makes the whole card a link.                        |
+| `linkText`       | `string`                                     | Call-to-action text shown at the card bottom.       |
+| `rel` / `target` | `string`                                     | Link attributes.                                    |
 
 ### VPHero
 

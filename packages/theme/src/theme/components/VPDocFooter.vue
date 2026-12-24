@@ -28,10 +28,19 @@ const hasLastUpdated = computed(() => {
       }"
     >
       <div v-if="control.prev?.link" class="pager">
-        <VPLink class="pager-link prev" :href="control.prev.link">
+        <VPLink
+          class="pager-link prev"
+          :href="control.prev.link"
+          :target="control.prev.target"
+          :rel="control.prev.rel"
+        >
           <span
             class="desc"
-            v-html="theme.docFooter?.prev || 'Previous page'"
+            v-html="
+              typeof theme.docFooter?.prev === 'string'
+                ? theme.docFooter.prev
+                : 'Previous page'
+            "
           ></span>
           <span class="title-row">
             <svg
@@ -46,18 +55,27 @@ const hasLastUpdated = computed(() => {
                 d="M7.78 12.78a.75.75 0 0 1-1.06 0L2.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 1 1 1.06 1.06L4.81 7.25H13.5a.75.75 0 0 1 0 1.5H4.81l2.97 2.97a.75.75 0 0 1 0 1.06Z"
               />
             </svg>
-            <span class="title" v-html="control.prev.text"></span>
+            <span class="title" dir="auto" v-html="control.prev.text"></span>
           </span>
         </VPLink>
       </div>
       <div v-if="control.next?.link" class="pager">
-        <VPLink class="pager-link next" :href="control.next.link">
+        <VPLink
+          class="pager-link next"
+          :href="control.next.link"
+          :target="control.next.target"
+          :rel="control.next.rel"
+        >
           <span
             class="desc"
-            v-html="theme.docFooter?.next || 'Next page'"
+            v-html="
+              typeof theme.docFooter?.next === 'string'
+                ? theme.docFooter.next
+                : 'Next page'
+            "
           ></span>
           <span class="title-row">
-            <span class="title" v-html="control.next.text"></span>
+            <span class="title" dir="auto" v-html="control.next.text"></span>
             <svg
               aria-hidden="true"
               class="pager-icon"
@@ -114,8 +132,8 @@ const hasLastUpdated = computed(() => {
 
 .pager-link.next,
 .prev-next.has-next:not(.has-prev) .pager {
-  margin-left: auto;
-  text-align: right;
+  margin-inline-start: auto;
+  text-align: end;
 }
 
 .title-row {
@@ -133,6 +151,7 @@ const hasLastUpdated = computed(() => {
 
 .pager-icon {
   flex: 0 0 auto;
+  transform: scaleX(var(--vp-direction-multiplier, 1));
 }
 
 .pager-link:hover .title {

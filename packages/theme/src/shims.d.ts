@@ -1,9 +1,6 @@
-/// <reference types="vite-plus/client" />
+/// <reference types="vite/client" />
+/// <reference types="web-bluetooth" />
 
-declare module '@docsearch/js' {
-  function docsearch<T = any>(props: T): void
-  export default docsearch
-}
 declare const __VP_HASH_MAP__: Record<string, string>
 declare const __VP_LOCAL_SEARCH__: boolean
 declare const __ALGOLIA__: boolean
@@ -32,10 +29,4 @@ declare module '@theme/index' {
 declare module '@localSearchIndex' {
   const data: Record<string, () => Promise<{ default: string }>>
   export default data
-}
-
-declare module 'mark.js/src/vanilla.js' {
-  import type Mark from 'mark.js'
-  const mark: typeof Mark
-  export default mark
 }

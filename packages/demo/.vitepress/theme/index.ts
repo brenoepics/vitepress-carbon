@@ -10,7 +10,7 @@ import ContributorWall from './components/ContributorWall.vue'
 export default {
   ...VPCarbon,
   Layout: () => {
-    return h(VPCarbon.Layout!, null, {
+    return h(VPCarbon.Layout, null, {
       'nav-bar-content-menu-after': () => h(CreateRepoComponent)
     })
   },

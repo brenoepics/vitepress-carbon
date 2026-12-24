@@ -71,7 +71,14 @@ test.describe('doc page', () => {
     await gotoHydrated(page, '/guide/components')
     const example = page.locator('.live-example')
     await expect(example.locator('a.VPButton')).toHaveText('Get Started')
-    await expect(example.locator('.VPBadge')).toHaveText('new')
+    await expect(example.locator('.VPBadge')).toHaveText([
+      'new',
+      'Note',
+      'Tip',
+      'Important',
+      'Warning',
+      'Caution'
+    ])
   })
 
   test('code blocks have a working copy button', async ({ page, context }) => {

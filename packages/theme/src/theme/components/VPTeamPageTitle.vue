@@ -1,10 +1,10 @@
 <template>
   <div class="VPTeamPageTitle">
     <h1 v-if="$slots.title" class="title">
-      <slot name="title" />
+      <bdi><slot name="title" /></bdi>
     </h1>
     <p v-if="$slots.lead" class="lead">
-      <slot name="lead" />
+      <bdi><slot name="lead" /></bdi>
     </p>
   </div>
 </template>
@@ -28,6 +28,10 @@
 }
 
 .title {
+  margin: 0;
+  border-bottom: 0;
+  padding-bottom: 0;
+  overflow-wrap: anywhere;
   letter-spacing: 0;
   line-height: 44px;
   font-size: 36px;
@@ -43,6 +47,7 @@
 }
 
 .lead {
+  overflow-wrap: anywhere;
   margin: 0 auto;
   max-width: 512px;
   padding-top: 12px;

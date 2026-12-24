@@ -11,7 +11,7 @@ import VPIconEdit from './icons/VPIconEdit.vue'
 import VPLlmsPageActions from './VPLlmsPageActions.vue'
 import VPLink from './VPLink.vue'
 
-const { theme, page, frontmatter } = useData()
+const { theme, page, frontmatter, site } = useData()
 
 const editLink = useEditLink()
 
@@ -31,9 +31,17 @@ const section = computed(
     )?.text
 )
 
-const pageName = computed(() =>
-  route.path.replace(/[./]+/g, '_').replace(/_html$/, '')
-)
+const pageName = computed(() => {
+  // An unknown mount path must not affect the SSR and client class names.
+  const path =
+    site.value.base === './'
+      ? '/' +
+        page.value.relativePath
+          .replace(/(^|\/)index\.md$/, '$1')
+          .replace(/\.md$/, '')
+      : route.path
+  return path.replace(/[./]+/g, '_').replace(/_html$/, '')
+})
 </script>
 
 <template>

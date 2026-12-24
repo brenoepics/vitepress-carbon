@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "outDir": "./dist",
+    "target": "ES2022",
     "rootDir": ".",
     "allowJs": true,
     "module": "esnext",
@@ -9,10 +10,11 @@
     "jsx": "preserve",
     "esModuleInterop": true,
     "noUnusedLocals": true,
-    "lib": ["ESNext", "DOM"],
-    "skipLibCheck": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "skipLibCheck": false,
     "resolveJsonModule": true,
     "declaration": true
   },
-  "include": ["./packages/**/*", "./shared/**/*"]
+  "include": ["./packages/**/*", "./shared/**/*"],
+  "exclude": ["**/node_modules", "**/dist", "**/.vitepress/cache"]
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import type { CarbonTheme } from '../CarbonTheme.js'
 import VPIconHeart from './icons/VPIconHeart.vue'
 import VPLink from './VPLink.vue'
@@ -18,15 +19,21 @@ withDefaults(defineProps<Props>(), {
   <article class="VPTeamMembersItem" :class="[size]">
     <div class="profile">
       <figure class="avatar">
-        <img class="avatar-img" :src="member.avatar" :alt="member.name" />
+        <img
+          class="avatar-img"
+          :src="withBase(member.avatar)"
+          loading="lazy"
+          decoding="async"
+          :alt="member.name"
+        />
       </figure>
       <div class="data">
         <h1 class="name">
-          {{ member.name }}
+          <bdi>{{ member.name }}</bdi>
         </h1>
         <p v-if="member.title || member.org" class="affiliation">
           <span v-if="member.title" class="title">
-            {{ member.title }}
+            <bdi>{{ member.title }}</bdi>
           </span>
           <span v-if="member.title && member.org" class="at"> @ </span>
           <VPLink
@@ -36,18 +43,19 @@ withDefaults(defineProps<Props>(), {
             :href="member.orgLink"
             no-icon
           >
-            {{ member.org }}
+            <bdi>{{ member.org }}</bdi>
           </VPLink>
         </p>
-        <p v-if="member.desc" class="desc" v-html="member.desc" />
+        <p v-if="member.desc" class="desc"><bdi v-html="member.desc" /></p>
         <div v-if="member.links" class="links">
-          <VPSocialLinks :links="member.links" />
+          <VPSocialLinks :links="member.links" :me="false" />
         </div>
       </div>
     </div>
     <div v-if="member.sponsor" class="sp">
       <VPLink class="sp-link" :href="member.sponsor" no-icon>
-        <VPIconHeart class="sp-icon" /> {{ member.actionText || 'Sponsor' }}
+        <VPIconHeart class="sp-icon" aria-hidden="true" />
+        {{ member.actionText || 'Sponsor' }}
       </VPLink>
     </div>
   </article>
@@ -62,6 +70,7 @@ withDefaults(defineProps<Props>(), {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .VPTeamMembersItem.small .profile {
@@ -154,16 +163,19 @@ withDefaults(defineProps<Props>(), {
 
 .avatar-img {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   border-radius: 50%;
   object-fit: cover;
 }
 
 .name {
   margin: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+  letter-spacing: normal;
   font-weight: 600;
 }
 
@@ -196,7 +208,11 @@ withDefaults(defineProps<Props>(), {
 .links {
   display: flex;
   justify-content: center;
-  height: 56px;
+  min-height: 3.5rem;
+}
+
+.links .VPSocialLinks {
+  flex-wrap: wrap;
 }
 
 .sp-link {
@@ -216,13 +232,14 @@ withDefaults(defineProps<Props>(), {
 
 .sp .sp-link.link:hover,
 .sp .sp-link.link:focus {
-  outline: none;
+  outline-offset: calc(-1 * var(--vp-space-4));
   color: var(--vp-c-white);
   background-color: var(--vp-c-sponsor);
 }
 
 .sp-icon {
-  margin-right: 8px;
+  flex-shrink: 0;
+  margin-inline-end: var(--vp-space-8);
   width: 16px;
   height: 16px;
   fill: currentColor;

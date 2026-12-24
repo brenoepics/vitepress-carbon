@@ -1,9 +1,8 @@
-import { getScrollOffset } from 'vitepress'
+import { useMediaQuery } from '@vueuse/core'
 import type { CarbonTheme } from '../CarbonTheme.js'
 import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import type { Header } from 'vitepress'
 import { throttleAndDebounce } from '../support/utils.js'
-import { useAside } from './aside.js'
 
 export type MenuItem = Omit<Header, 'slug' | 'children'> & {
   element?: HTMLHeadingElement
@@ -15,18 +14,20 @@ export function resolveTitle(theme: CarbonTheme.Config) {
     (typeof theme.outline === 'object' &&
       !Array.isArray(theme.outline) &&
       theme.outline.label) ||
+    theme.outlineTitle ||
     'On this page'
   )
 }
 
 export function getHeaders(range: CarbonTheme.Config['outline']) {
+  if (range === false) return []
   const headers: {
     level: number
     link: string
     title: string
     element: HTMLHeadingElement
   }[] = Array.from(
-    document.querySelectorAll('.VPDoc .vp-doc :where(h1,h2,h3,h4,h5,h6)')
+    document.querySelectorAll('.VPDoc :where(h1,h2,h3,h4,h5,h6)')
   )
     .filter((el) => el.id && el.hasChildNodes())
     .map((el) => {
@@ -47,9 +48,9 @@ function serializeHeader(h: Element): string {
   for (const node of Array.from(h.childNodes)) {
     if (node.nodeType === 1) {
       if (
-        (node as Element).classList.contains('VPBadge') ||
-        (node as Element).classList.contains('header-anchor') ||
-        (node as Element).classList.contains('ignore-header')
+        (node as Element).matches(
+          '.VPBadge, .header-anchor, .footnote-ref, .ignore-header'
+        )
       ) {
         continue
       }
@@ -74,33 +75,31 @@ export function resolveHeaders(
       ? range.level
       : range) ?? 2
 
-  let high: number, low: number
-  if (levelsRange === 'deep') {
-    ;[high, low] = [2, 6]
-  } else {
-    ;[high, low] =
-      typeof levelsRange === 'number' ? [levelsRange, levelsRange] : levelsRange
-  }
+  const [min, max] =
+    levelsRange === 'deep'
+      ? [2, 6]
+      : typeof levelsRange === 'number'
+        ? [levelsRange, levelsRange]
+        : levelsRange
+  const roots: MenuItem[] = []
+  const parents: MenuItem[] = []
+  let ignoredLevel = 0
+  for (const header of headers) {
+    const { level, element } = header
+    if (ignoredLevel && level > ignoredLevel) continue
+    ignoredLevel = element?.classList.contains('ignore-header') ? level : 0
+    if (ignoredLevel || level < min || level > max) continue
 
-  headers = headers.filter((h) => h.level >= high && h.level <= low)
-  const ret: MenuItem[] = []
-  outer: for (let i = 0; i < headers.length; i++) {
-    const cur = headers[i]
-    if (i === 0) {
-      ret.push(cur)
-    } else {
-      for (let j = i - 1; j >= 0; j--) {
-        const prev = headers[j]
-        if (prev.level < cur.level) {
-          ;(prev.children ?? (prev.children = [])).push(cur)
-          continue outer
-        }
-      }
-      ret.push(cur)
-    }
+    while (parents.length && parents[parents.length - 1].level >= level)
+      parents.pop()
+    const parent = parents.at(-1)
+    const item: MenuItem = { level, link: header.link, title: header.title }
+    if (element) item.element = element
+    if (parent) (parent.children ??= []).push(item)
+    else roots.push(item)
+    parents.push(item)
   }
-
-  return ret
+  return roots
 }
 
 function flattenHeaders(headers: MenuItem[]): MenuItem[] {
@@ -110,25 +109,54 @@ function flattenHeaders(headers: MenuItem[]): MenuItem[] {
   ])
 }
 
-// Use the built page metadata before hydration. Recreate each entry so
-// resolveHeaders can group it without mutating VitePress page data.
+// Use the built page metadata before hydration.
 export function initialHeaders(
   headers: Header[],
   range: CarbonTheme.Config['outline']
 ) {
-  const flat = flattenHeaders(headers).map(({ level, link, title }) => ({
-    level,
-    link,
-    title
-  }))
-  return resolveHeaders(flat, range)
+  return range === false ? [] : resolveHeaders(flattenHeaders(headers), range)
+}
+
+// Headings follow document order. Skip hidden sections (e.g. closed details)
+// and only measure the headings needed to locate the current section.
+function currentHeading(headings: MenuItem[], bottom: boolean) {
+  let first = 0
+  let last = headings.length - 1
+  let active
+  let fallbackOffset
+  while (first <= last) {
+    const middle = bottom ? last : Math.floor((first + last) / 2)
+    let index = middle
+    while (index >= first && !headings[index].element?.offsetParent) index--
+    if (index < first) {
+      first = middle + 1
+      continue
+    }
+    const { element, link } = headings[index]
+    if (bottom) return link
+
+    // VitePress 2 uses CSS scroll margins. VitePress 1 defaults to the
+    // fixed navigation height with 24px of padding.
+    const offset =
+      parseFloat(getComputedStyle(element!).scrollMarginTop) ||
+      (fallbackOffset ??=
+        (document.querySelector('.VPNav')?.getBoundingClientRect().bottom ??
+          0) + 24)
+    if (element!.getBoundingClientRect().top <= offset + 4) {
+      active = link
+      first = middle + 1
+    } else {
+      last = index - 1
+    }
+  }
+  return active
 }
 
 export function useActiveAnchor(
   container: Ref<HTMLElement | undefined>,
   headers: Ref<MenuItem[]>
 ) {
-  const { isAsideEnabled } = useAside()
+  const isAsideEnabled = useMediaQuery('(min-width: 1280px)')
   const activeLink = ref<string>()
   const headings = computed(() => flattenHeaders(headers.value))
 
@@ -141,12 +169,7 @@ export function useActiveAnchor(
     const bottom =
       window.scrollY + window.innerHeight >=
       document.documentElement.scrollHeight - 1
-    const threshold = getScrollOffset() + 4
-    activeLink.value = headings.value.findLast(
-      ({ element }) =>
-        element?.offsetParent &&
-        (bottom || element.getBoundingClientRect().top <= threshold)
-    )?.link
+    activeLink.value = currentHeading(headings.value, bottom)
   }
 
   // Scroll only the outline, never the article or the window.

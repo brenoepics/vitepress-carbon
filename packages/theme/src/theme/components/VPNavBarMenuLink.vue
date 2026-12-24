@@ -1,32 +1,26 @@
 <script lang="ts" setup>
 import type { CarbonTheme } from '../CarbonTheme.js'
-import { useData } from '../composables/data'
-import { isActive } from '../../shared'
+import { useNavItemLink } from '../composables/nav'
 import VPLink from './VPLink.vue'
 
-defineProps<{
+const props = defineProps<{
   item: CarbonTheme.NavItemWithLink
 }>()
 
-const { page } = useData()
+const { href, active, current } = useNavItemLink(() => props.item)
 </script>
 
 <template>
   <VPLink
-    :class="{
-      VPNavBarMenuLink: true,
-      active: isActive(
-        page.relativePath,
-        item.activeMatch || item.link,
-        !!item.activeMatch
-      )
-    }"
-    :href="item.link"
+    class="VPNavBarMenuLink"
+    :class="{ active }"
+    :aria-current="current ? 'page' : undefined"
+    :href="href"
+    :no-icon="item.noIcon"
     :target="item.target"
     :rel="item.rel"
-    :aria-current="isActive(page.relativePath, item.link) ? 'page' : undefined"
   >
-    <span v-html="item.text"></span>
+    <span dir="auto" v-html="item.text"></span>
   </VPLink>
 </template>
 

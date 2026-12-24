@@ -63,6 +63,10 @@
   --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 1h6l4 4v6l-4 4H5l-4-4V5ZM8 4.5v4M8 11.5v.1'/%3E%3C/svg%3E");
 }
 
+.custom-block.caution {
+  --alert-color: var(--vp-c-caution-1);
+}
+
 .custom-block.details {
   border: 1px solid var(--vp-c-border);
   border-radius: var(--vp-radius-default);

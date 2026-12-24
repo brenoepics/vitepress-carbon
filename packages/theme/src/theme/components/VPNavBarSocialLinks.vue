@@ -7,7 +7,7 @@ const { theme } = useData()
 
 <template>
   <VPSocialLinks
-    v-if="theme.socialLinks"
+    v-if="theme.socialLinks?.length"
     class="VPNavBarSocialLinks"
     :links="theme.socialLinks"
   />
@@ -18,7 +18,7 @@ const { theme } = useData()
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   .VPNavBarSocialLinks {
     display: flex;
     align-items: center;

@@ -1,0 +1,8 @@
+diff --git a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,2 +1,4 @@
++// Older Cheerio and css-select read these DOM guards from domutils.
++export { isTag, isCDATA, isText, isComment, isDocument, hasChildren } from "domhandler";
+ export * from "./feeds.js";
+ export * from "./helpers.js";

@@ -1,5 +1,3 @@
-/* oxlint-disable @typescript-eslint/no-unused-vars */
-
 import type { UserConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
 import type { ThemeConfig } from '../config.js'
@@ -15,21 +13,17 @@ import type { ThemeConfig } from '../config.js'
 const deps = ['vitepress-carbon/components', '@vueuse/core']
 
 export const baseConfig: UserConfig<ThemeConfig> = {
-  scrollOffset: ['header', '.VPLocalNav'],
+  scrollOffset: ['.vp-scroll-offset', 'header', '.VPLocalNav'],
   appearance: {
     initialValue: 'dark'
   },
   vite: {
     plugins: [llmstxt()],
     ssr: {
-      // mark.js's ESM source uses extensionless imports Node can't load
-      noExternal: [...deps, 'mark.js', /\.css$/, /\.vue$/, /^vitepress-carbon/]
+      noExternal: [...deps, /\.css$/, /\.vue$/, /^vitepress-carbon/]
     },
     optimizeDeps: {
-      exclude: deps,
-      // mark.js's `main` is UMD; pre-bundle its ESM entry so importing from
-      // `vitepress-carbon/components` (excluded above) works in dev
-      include: ['vitepress-carbon > mark.js/src/vanilla.js']
+      exclude: deps
     }
   },
 
@@ -42,8 +36,7 @@ export const baseConfig: UserConfig<ThemeConfig> = {
     },
     headers: {
       level: [2, 3]
-    },
-    config(md) {}
+    }
   },
 
   transformHead({ assets }) {

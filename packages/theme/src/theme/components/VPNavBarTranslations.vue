@@ -3,7 +3,7 @@ import VPIconLanguages from './icons/VPIconLanguages.vue'
 import VPFlyout from './VPFlyout.vue'
 import VPMenuLink from './VPMenuLink.vue'
 import { useData } from '../composables/data'
-import { useLanguages } from '../composables/langs'
+import { localeAttributes, useLanguages } from '../composables/langs'
 
 const { theme } = useData()
 const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
@@ -17,10 +17,12 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
     :label="theme.langMenuLabel || 'Change language'"
   >
     <div class="items">
-      <p class="title">{{ currentLang.label }}</p>
+      <p class="title">
+        <bdi>{{ currentLang.label }}</bdi>
+      </p>
 
       <template v-for="locale in localeLinks" :key="locale.link">
-        <VPMenuLink :item="locale" />
+        <VPMenuLink :item="locale" v-bind="localeAttributes(locale)" />
       </template>
     </div>
   </VPFlyout>
@@ -31,7 +33,7 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   .VPNavBarTranslations {
     display: flex;
     align-items: center;
@@ -39,9 +41,9 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
 }
 
 .title {
-  padding: 0 24px 0 12px;
-  line-height: 32px;
-  font-size: 14px;
+  padding-inline: var(--vp-space-12) var(--vp-space-24);
+  line-height: var(--vp-space-32);
+  font-size: var(--vp-font-size-sm);
   font-weight: 700;
   color: var(--vp-c-text-1);
 }

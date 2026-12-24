@@ -4,7 +4,7 @@ import type { CarbonTheme } from '../CarbonTheme.js'
 
 defineProps<{
   text?: string
-  items: CarbonTheme.NavItemWithLink[]
+  items: CarbonTheme.NavItemWithChildren['items']
 }>()
 </script>
 
@@ -12,8 +12,15 @@ defineProps<{
   <div class="VPMenuGroup">
     <p v-if="text" class="title">{{ text }}</p>
 
-    <template v-for="item in items">
-      <VPMenuLink v-if="'link' in item" :item="item" v-bind:key="item.link" />
+    <template v-for="(item, index) in items" :key="index">
+      <VPMenuLink v-if="'link' in item" :item="item" />
+      <component
+        v-else-if="'component' in item"
+        :is="item.component"
+        v-bind="item.props"
+        menu
+      />
+      <VPMenuGroup v-else :text="item.text" :items="item.items" />
     </template>
   </div>
 </template>

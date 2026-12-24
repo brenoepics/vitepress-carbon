@@ -1,7 +1,16 @@
-.dark .vp-code span {
+/* VitePress 1 marks code with vp-code. VitePress 2 emits Shiki classes. */
+.dark :is(.vp-code, .shiki) span {
   color: var(--shiki-dark, inherit);
+  font-weight: var(--shiki-dark-font-weight, inherit);
+  text-decoration: var(--shiki-dark-text-decoration, inherit);
 }
 
-html:not(.dark) .vp-code span {
+html:not(.dark) :is(.vp-code, .shiki) span {
   color: var(--shiki-light, inherit);
+  font-weight: var(--shiki-light-font-weight, inherit);
+  text-decoration: var(--shiki-light-text-decoration, inherit);
+}
+
+:is(.vp-code, .shiki) span {
+  unicode-bidi: isolate;
 }

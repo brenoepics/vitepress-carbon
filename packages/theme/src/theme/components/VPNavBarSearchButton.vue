@@ -1,16 +1,17 @@
 <script lang="ts" setup>
+import { computed } from 'vue'
 import { createSearchTranslate } from '../support/translation'
 import type { ButtonTranslations } from '../../vp-node'
 
-// Button-Translations
+const props = defineProps<{ text?: string; label?: string }>()
 const defaultTranslations: { button: ButtonTranslations } = {
   button: {
-    buttonText: 'Search docs',
-    buttonAriaLabel: 'Search docs'
+    buttonText: 'Search docs'
   }
 }
 
 const translate = createSearchTranslate(defaultTranslations)
+const buttonText = computed(() => props.text ?? translate('button.buttonText'))
 </script>
 
 <template>
@@ -19,7 +20,7 @@ const translate = createSearchTranslate(defaultTranslations)
     class="DocSearch DocSearch-Button"
     aria-keyshortcuts="/ Control+k Meta+k"
     aria-haspopup="dialog"
-    :aria-label="translate('button.buttonAriaLabel')"
+    :aria-label="label || translate('button.buttonAriaLabel') || buttonText"
   >
     <span class="DocSearch-Button-Container">
       <svg
@@ -34,46 +35,13 @@ const translate = createSearchTranslate(defaultTranslations)
           d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"
         ></path>
       </svg>
-      <span class="DocSearch-Button-Placeholder">{{
-        translate('button.buttonText')
-      }}</span>
+      <span class="DocSearch-Button-Placeholder">{{ buttonText }}</span>
     </span>
     <kbd class="shortcut" aria-hidden="true">/</kbd>
   </button>
 </template>
 
 <style>
-[class*='DocSearch'] {
-  --docsearch-primary-color: var(--color-action-list-item-default-active-bg);
-  --docsearch-highlight-color: var(
-    --color-action-list-item-default-active-border
-  );
-  --docsearch-search-button-background: transparent;
-  --docsearch-key-background: transparent;
-  --docsearch-key-color: var(--vp-c-text-1);
-  --docsearch-text-color: var(--vp-c-text-2);
-  --docsearch-muted-color: var(--vp-c-text-2);
-  --docsearch-searchbox-shadow: none;
-  --docsearch-searchbox-background: transparent;
-  --docsearch-searchbox-focus-background: transparent;
-  --docsearch-key-gradient: transparent;
-  --docsearch-key-shadow: none;
-  --docsearch-modal-background: var(--vp-c-bg-soft);
-  --docsearch-footer-background: var(--vp-c-bg);
-}
-
-.dark [class*='DocSearch'] {
-  --docsearch-modal-shadow: none;
-  --docsearch-footer-shadow: none;
-  --docsearch-search-button-background: transparent;
-  --docsearch-key-background: transparent;
-  --docsearch-key-color: var(--vp-c-text-1);
-  --docsearch-logo-color: var(--vp-c-text-2);
-  --docsearch-hit-background: var(--vp-c-default-soft);
-  --docsearch-hit-color: var(--vp-c-text-2);
-  --docsearch-hit-shadow: none;
-}
-
 /* Below the menu breakpoint this is an icon button on the same 32px box as
    the hamburger beside it — not a 48x55 slab. */
 /* Keep the navbar controls above DocSearch's `all: unset` and default border,
@@ -193,74 +161,5 @@ const translate = createSearchTranslate(defaultTranslations)
     font-size: var(--vp-font-size-xs);
     font-family: var(--vp-font-family-base);
   }
-}
-
-/* Algolia replaces the trigger after its lazy load. */
-.DocSearch-Button .DocSearch-Button-Keys {
-  /*rtl:ignore*/
-  direction: ltr;
-  display: none;
-  min-width: auto;
-}
-
-@media (min-width: 768px) {
-  .DocSearch-Button .DocSearch-Button-Keys {
-    display: flex;
-    align-items: center;
-  }
-}
-
-.DocSearch-Button .DocSearch-Button-Key {
-  display: block;
-  margin: 0;
-  border: 1px solid var(--vp-c-border);
-  background-color: var(--docsearch-key-background);
-  color: var(--vp-c-nav-text);
-  /*rtl:begin:ignore*/
-  border-right: none;
-  border-radius: 4px 0 0 4px;
-  padding-left: 6px;
-  /*rtl:end:ignore*/
-  min-width: 0;
-  width: auto;
-  height: 20px;
-  line-height: 18px;
-  font-family: var(--vp-font-family-base);
-  font-size: 12px;
-  font-weight: 500;
-  transition: 80ms cubic-bezier(0.33, 1, 0.68, 1);
-  transition-property: color, background-color, box-shadow, border-color;
-}
-
-.DocSearch-Button .DocSearch-Button-Key + .DocSearch-Button-Key {
-  /*rtl:begin:ignore*/
-  border-right: 1px solid var(--vp-c-border);
-  border-left: none;
-  border-radius: 0 4px 4px 0;
-  padding-left: 2px;
-  padding-right: 6px;
-  /*rtl:end:ignore*/
-}
-
-.DocSearch-Button .DocSearch-Button-Key:first-child {
-  font-size: 0 !important;
-}
-
-.DocSearch-Button .DocSearch-Button-Key:first-child:after {
-  content: 'Ctrl';
-  font-size: 12px;
-  letter-spacing: normal;
-}
-
-.DocSearch-Button:hover .DocSearch-Button-Keys > * {
-  border-color: var(--vp-c-border);
-}
-
-.mac .DocSearch-Button .DocSearch-Button-Key:first-child:after {
-  content: '\2318';
-}
-
-.DocSearch-Button .DocSearch-Button-Key:first-child > * {
-  display: none;
 }
 </style>

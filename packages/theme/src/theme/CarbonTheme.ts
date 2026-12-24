@@ -1,9 +1,19 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-namespace */
+import type { DocSearchProps as DocSearchConfig } from '@docsearch/js'
+import type { SidepanelProps } from '@docsearch/sidepanel-js'
 import type { Options as MiniSearchOptions } from 'minisearch'
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 
-import type { Awaitable, MarkdownEnv, PageData } from 'vitepress'
+import type {
+  Awaitable,
+  MarkdownEnv,
+  PageData,
+  Route,
+  VitePressData
+} from 'vitepress'
 import type MarkdownIt from 'markdown-it'
+import type { CarbonLayout } from './composables/layout.js'
+import type { MenuItem } from './composables/outline.js'
 
 export interface PageSplitSection {
   anchor?: string
@@ -45,6 +55,10 @@ export interface ModalTranslations {
 }
 
 export namespace CarbonTheme {
+  export type Layout = CarbonLayout
+  /** Server-rendered outline entries gain their DOM element on hydration. */
+  export type OutlineItem = MenuItem
+
   export interface Config {
     /**
      * The logo file of the site.
@@ -167,6 +181,13 @@ export namespace CarbonTheme {
      */
     langMenuLabel?: string
 
+    skipToContentLabel?: string
+
+    /** Accessible labels for desktop, mobile and overflow navigation. */
+    navMenuLabel?: string
+    mobileMenuLabel?: string
+    extraMenuLabel?: string
+
     search?:
       | { provider: 'local'; options?: LocalSearchOptions }
       | { provider: 'algolia'; options: AlgoliaSearchOptions }
@@ -182,11 +203,11 @@ export namespace CarbonTheme {
     carbonAds?: CarbonAdsOptions
 
     /**
-     * Changing locale when current url is `/foo` will redirect to `/locale/foo`.
+     * Use the corresponding page, the locale home (false) or a custom URL resolver.
      *
      * @default true
      */
-    i18nRouting?: boolean
+    i18nRouting?: boolean | I18nRouting
 
     /**
      * Show external link icon in Markdown links.
@@ -195,11 +216,20 @@ export namespace CarbonTheme {
      */
     externalLinkIcon?: boolean
 
+    /** Use a red, orange, yellow scale for danger, warning and caution. */
+    gradedContainers?: boolean
+
     /**
      * Customize text of 404 page.
      */
     notFound?: NotFoundOptions
   }
+
+  export type I18nRouting = (
+    data: VitePressData<Config>,
+    route: Route,
+    targetLocale: string
+  ) => string
 
   // nav -----------------------------------------------------------------------
 
@@ -212,7 +242,7 @@ export namespace CarbonTheme {
 
   export interface NavItemWithLink {
     text: string
-    link: string
+    link: string | ((payload: PageData) => string)
     items?: never
 
     /**
@@ -438,22 +468,10 @@ export namespace CarbonTheme {
     icon: SocialLinkIcon
     link: string
     ariaLabel?: string
+    target?: string
   }
 
-  export type SocialLinkIcon =
-    | 'discord'
-    | 'facebook'
-    | 'github'
-    | 'instagram'
-    | 'linkedin'
-    | 'mastodon'
-    | 'npm'
-    | 'slack'
-    | 'storybook'
-    | 'twitter'
-    | 'x'
-    | 'youtube'
-    | { svg: string }
+  export type SocialLinkIcon = string | { svg: string }
 
   // footer --------------------------------------------------------------------
 
@@ -591,6 +609,7 @@ export namespace CarbonTheme {
   export interface CarbonAdsOptions {
     code: string
     placement: string
+    format?: 'classic' | 'responsive' | 'cover'
   }
 
   // last updated --------------------------------------------------------------
@@ -629,6 +648,7 @@ export namespace CarbonTheme {
      * @default 'Check the address or return to the home page to find the documentation.'
      */
     quote?: string
+    link?: string
 
     /**
      * Optional accessible name for the home link. Defaults to its visible text.
@@ -649,22 +669,39 @@ export namespace CarbonTheme {
   }
 }
 
+export type AskAiOptions = Partial<
+  Exclude<DocSearchConfig['askAi'], string | undefined>
+> & {
+  sidePanel?:
+    | boolean
+    | {
+        button?: SidepanelProps['button']
+        keyboardShortcuts?: SidepanelProps['keyboardShortcuts']
+        panel?: Omit<NonNullable<SidepanelProps['panel']>, 'portalContainer'>
+      }
+}
+
 export interface DocSearchProps {
-  appId: string
-  apiKey: string
-  indexName: string
+  appId?: string
+  apiKey?: string
+  indexName?: string
   placeholder?: string
-  searchParameters?: SearchOptions
+  maxResultsPerGroup?: number
+  recentSearchesLimit?: number
+  recentSearchesWithFavoritesLimit?: number
+  searchParameters?: SearchOptions | DocSearchConfig['searchParameters']
   disableUserPersonalization?: boolean
   initialQuery?: string
   insights?: boolean
-  translations?: DocSearchTranslations
+  translations?: DocSearchTranslations | DocSearchConfig['translations']
+  askAi?: string | AskAiOptions
+  mode?: 'auto' | 'modal' | 'sidePanel' | 'hybrid'
 }
 
 export interface SearchOptions {
   query?: string
   similarQuery?: string
-  facetFilters?: string | string[]
+  facetFilters?: string | (string | string[])[]
   optionalFilters?: string | string[]
   numericFilters?: string | string[]
   tagFilters?: string | string[]

@@ -22,52 +22,62 @@
   ],
   "type": "module",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "types": "dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
     },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json",
     "./config": {
-      "types": "./dist/theme/config/baseConfig.d.ts",
+      "types": "./dist/types/theme/config/baseConfig.d.ts",
       "default": "./dist/theme/config/baseConfig.js"
     },
     "./components": {
-      "types": "./dist/theme/components/index.d.ts",
+      "types": "./dist/types/theme/components/index.d.ts",
       "default": "./dist/theme/components/index.js"
+    },
+    "./without-fonts": {
+      "types": "./dist/types/without-fonts.d.ts",
+      "default": "./dist/without-fonts.js"
     }
   },
   "scripts": {
     "clean": "rimraf dist",
     "addAssets": "node scripts/copyTheme.js && node scripts/generateComponentExports.js",
-    "build": "pnpm clean && vue-tsc --noEmit -p ./ && tsc -p ./ && pnpm addAssets",
+    "build": "pnpm clean && vue-tsc --emitDeclarationOnly --declarationDir dist/types -p ./ && tsc -p ./ && pnpm addAssets",
     "prepack": "pnpm build",
     "release": "pnpm build && npm publish"
   },
   "dependencies": {
     "@docsearch/css": "^4.7.0",
     "@docsearch/js": "^4.7.0",
+    "@docsearch/sidepanel-js": "^4.7.1",
+    "@types/markdown-it": "^14.2.0",
     "@vueuse/core": "^14.4.0",
     "@vueuse/integrations": "^14.4.0",
     "focus-trap": "^7.8.0",
-    "mark.js": "^8.11.1",
     "minisearch": "^7.2.0",
-    "vitepress-plugin-llms": "^1.14.0",
+    "vitepress-plugin-llms": "^1.15.0",
     "vue": "^3.5.43"
   },
   "devDependencies": {
     "fs-extra": "^11.4.1",
     "markdown-it": "^14.3.3",
+    "markdown-it-mathjax3": "^4.3.2",
     "rimraf": "^6.1.3",
     "tinyglobby": "^0.2.17",
     "vue-tsc": "^3.3.11"
   },
   "peerDependencies": {
+    "vitepress": "^1.5.0 || ^2.0.0-alpha.21",
     "markdown-it-mathjax3": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
+    "vitepress": {
+      "optional": true
+    },
     "markdown-it-mathjax3": {
       "optional": true
     }

@@ -1,0 +1,9 @@
+diff --git a/dist/node/index.d.ts b/dist/node/index.d.ts
+--- a/dist/node/index.d.ts
++++ b/dist/node/index.d.ts
+@@ -1952,3 +1952,4 @@ interface Options {
++type MarkdownItAnchorToken = Token;
+ declare namespace anchor {
+-  export type Token = Token
++  export type Token = MarkdownItAnchorToken
+   export type State = StateCore

@@ -1,4 +1,3 @@
-import { useMediaQuery } from '@vueuse/core'
 import type { CarbonTheme } from '../CarbonTheme.js'
 import {
   computed,
@@ -7,18 +6,15 @@ import {
   ref,
   watch,
   watchEffect,
-  watchPostEffect,
   type ComputedRef,
   type Ref
 } from 'vue'
 import {
   hasActiveLink as containsActiveLink,
-  getSidebar,
-  getSidebarGroups
+  isSidebarLinkActive
 } from '../support/sidebar.js'
 import { useData } from './data.js'
-import { hashRef } from './hash.js'
-import { isActive } from '../../shared.js'
+import { useLayout } from './layout.js'
 
 export interface SidebarControl {
   collapsed: Ref<boolean>
@@ -30,82 +26,7 @@ export interface SidebarControl {
   toggle(): void
 }
 
-export function useSidebar() {
-  const { frontmatter, page, theme } = useData()
-  const is960 = useMediaQuery('(min-width: 960px)')
-
-  const isOpen = ref(false)
-
-  const _sidebar = computed(() => {
-    const sidebarConfig = theme.value.sidebar
-    const relativePath = page.value.relativePath
-    return sidebarConfig ? getSidebar(sidebarConfig, relativePath) : []
-  })
-
-  const sidebar = ref(_sidebar.value)
-
-  watch(_sidebar, (next, prev) => {
-    if (JSON.stringify(next) !== JSON.stringify(prev))
-      sidebar.value = _sidebar.value
-  })
-
-  const hasSidebar = computed(() => {
-    return (
-      frontmatter.value.sidebar !== false &&
-      sidebar.value.length > 0 &&
-      frontmatter.value.layout !== 'home'
-    )
-  })
-
-  const leftAside = computed(() => {
-    if (hasAside?.value)
-      return frontmatter.value.aside == null
-        ? theme.value.aside === 'left'
-        : frontmatter.value.aside === 'left'
-    return false
-  })
-
-  const hasAside = computed(() => {
-    if (frontmatter.value.layout === 'home') return false
-    if (frontmatter.value.aside != null) return !!frontmatter.value.aside
-    return theme.value.aside !== false
-  })
-
-  const isSidebarEnabled = computed(() => hasSidebar.value && is960.value)
-
-  const sidebarGroups = computed(() => {
-    return hasSidebar.value ? getSidebarGroups(sidebar.value) : []
-  })
-
-  function open() {
-    isOpen.value = true
-  }
-
-  function close() {
-    isOpen.value = false
-  }
-
-  function toggle() {
-    if (isOpen.value) {
-      close()
-    } else {
-      open()
-    }
-  }
-
-  return {
-    isOpen,
-    sidebar,
-    sidebarGroups,
-    hasSidebar,
-    hasAside,
-    leftAside,
-    isSidebarEnabled,
-    open,
-    close,
-    toggle
-  }
-}
+export const useSidebar = useLayout
 
 /**
  * a11y: cache the element that opened the Sidebar (the menu button) then
@@ -154,35 +75,32 @@ export function useSidebarControl(
     return !!item.value.link
   })
 
-  const isActiveLink = ref(false)
-  const updateIsActiveLink = () => {
-    isActiveLink.value = isActive(page.value.relativePath, item.value.link)
-  }
+  const { hash } = useLayout()
+  const isActiveLink = computed(() =>
+    isSidebarLinkActive(page.value.relativePath, item.value.link, hash.value)
+  )
 
-  watch([page, item, hashRef], updateIsActiveLink)
-  onMounted(updateIsActiveLink)
+  const hasActiveLink = computed(
+    () =>
+      isActiveLink.value ||
+      (!!item.value.items &&
+        containsActiveLink(
+          page.value.relativePath,
+          item.value.items,
+          hash.value
+        ))
+  )
 
-  const hasActiveLink = computed(() => {
-    if (isActiveLink.value) {
-      return true
-    }
+  const hasChildren = computed(() => !!item.value.items?.length)
 
-    return item.value.items
-      ? containsActiveLink(page.value.relativePath, item.value.items)
-      : false
-  })
-
-  const hasChildren = computed(() => {
-    return !!item.value.items?.length
-  })
-
-  watchEffect(() => {
-    collapsed.value = !!(collapsible.value && item.value.collapsed)
-  })
-
-  watchPostEffect(() => {
-    if (isActiveLink.value || hasActiveLink.value) collapsed.value = false
-  })
+  watch(
+    [item, hasActiveLink, () => collapsible.value && page.value.relativePath],
+    ([entry, active], [previous]) => {
+      if (active) collapsed.value = false
+      else if (entry !== previous) collapsed.value = !!entry.collapsed
+    },
+    { immediate: true }
+  )
 
   function toggle() {
     if (collapsible.value) {

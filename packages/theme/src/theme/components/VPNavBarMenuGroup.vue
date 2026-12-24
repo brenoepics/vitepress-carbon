@@ -1,42 +1,23 @@
 <script lang="ts" setup>
 import type { CarbonTheme } from '../CarbonTheme.js'
-import { computed } from 'vue'
 import { useData } from '../composables/data'
-import { isActive } from '../../shared'
+import { useActiveNavGroup } from '../composables/nav'
 import VPFlyout from './VPFlyout.vue'
 
 const props = defineProps<{
   item: CarbonTheme.NavItemWithChildren
 }>()
 
-const { page } = useData()
-
-const isChildActive = (navItem: CarbonTheme.NavItem) => {
-  if ('component' in navItem) return false
-
-  if ('link' in navItem) {
-    return isActive(
-      page.value.relativePath,
-      navItem.activeMatch || navItem.link,
-      !!navItem.activeMatch
-    )
-  }
-
-  return navItem.items.some(isChildActive)
-}
-
-const childrenActive = computed(() => isChildActive(props.item))
+const { theme } = useData()
+const active = useActiveNavGroup(() => props.item)
 </script>
 
 <template>
   <VPFlyout
-    :class="{
-      VPNavBarMenuGroup: true,
-      active:
-        isActive(page.relativePath, item.activeMatch, !!item.activeMatch) ||
-        childrenActive
-    }"
+    class="VPNavBarMenuGroup"
+    :class="{ active }"
     :button="item.text"
+    :label="item.text ? undefined : theme.extraMenuLabel || 'More options'"
     :items="item.items"
   />
 </template>
