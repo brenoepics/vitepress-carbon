@@ -48,7 +48,7 @@
     "@types/mark.js": "^8.11.12",
     "@vitejs/plugin-vue": "^6.0.9",
     "@vue/test-utils": "^2.5.1",
-    "happy-dom": "^20.14.5",
+    "happy-dom": "^21.0.4",
     "minisearch": "^7.2.0",
     "typescript": "^5.9.3",
     "vite-plus": "catalog:",
