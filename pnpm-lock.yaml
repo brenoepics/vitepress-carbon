@@ -124,6 +124,9 @@ importers:
 
   packages/demo:
     dependencies:
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       vitepress-carbon:
         specifier: workspace:*
         version: link:../theme

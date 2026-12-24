@@ -1,7 +1,7 @@
 {
   "extends": "./../../tsconfig.json",
   "compilerOptions": {
-    "rootDir": ".",
+    "rootDir": "../..",
     "target": "es2016",
     "module": "esnext",
     "esModuleInterop": true,
@@ -10,5 +10,6 @@
     "skipLibCheck": true
   },
 
-  "include": ["./src/**/*", "./.vitepress/**/*"]
+  "include": ["./src/**/*", "./.vitepress/**/*"],
+  "exclude": ["./.vitepress/dist", "./.vitepress/cache"]
 }
