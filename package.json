@@ -50,9 +50,9 @@
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^21.0.4",
     "minisearch": "^7.2.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "vite-plus": "catalog:",
-    "vite": "^6.4.6"
+    "vite": "^8.4.5"
   },
   "peerDependencies": {
     "vitepress": "^1.5.0"
