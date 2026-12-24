@@ -26,14 +26,23 @@ const manifests = [
 ]
 
 export async function readRepository(repo: Repository, signal?: AbortSignal) {
-  const endpoint = `https://api.github.com/repos/${repo.owner}/${repo.name}`
-  const metadata = parseJson<{ private: boolean; description?: string }>(
-    await request('GitHub', endpoint, { signal }),
+  const base = 'https://api.github.com/repos/'
+  const metadata = parseJson<{
+    private: boolean
+    description?: string
+    full_name?: string
+  }>(
+    await request('GitHub', base + repo.owner + '/' + repo.name, { signal }),
     'GitHub'
   )
   if (metadata?.private !== false)
     throw new Error('Only public GitHub repositories are supported.')
 
+  // GitHub returns the current name after a transfer. Validate it before
+  // using it for subsequent requests and the generated source links.
+  const repository =
+    parseRepository(`https://github.com/${metadata.full_name}`) ?? repo
+  const endpoint = base + repository.owner + '/' + repository.name
   const entries = parseJson<{ type: string; name: string }[]>(
     await request('GitHub', `${endpoint}/contents`, { signal }),
     'GitHub'
@@ -64,10 +73,13 @@ export async function readRepository(repo: Repository, signal?: AbortSignal) {
     )
   }
   return {
-    repository: repo.url,
-    description: metadata.description?.slice(0, 512),
-    files: entries.slice(0, 100).map((entry) => entry.name.slice(0, 128)),
-    readme,
-    manifest: manifest && { name: manifest, content }
+    repository,
+    context: {
+      repository: repository.url,
+      description: metadata.description?.slice(0, 512),
+      files: entries.slice(0, 100).map((entry) => entry.name.slice(0, 128)),
+      readme,
+      manifest: manifest && { name: manifest, content }
+    }
   }
 }

@@ -81,6 +81,90 @@ describe('repository and provider boundaries', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  test('follows bounded GitHub transfers and links to the current repository', async () => {
+    const api = 'https://api.github.com'
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.redirect(api + '/repositories/42', 301))
+      .mockResolvedValueOnce(
+        Response.json({ private: false, full_name: 'new/hello' })
+      )
+      .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(
+        Response.redirect(api + '/repos/newer/hello/readme')
+      )
+      .mockResolvedValueOnce(new Response('Project README'))
+      .mockResolvedValueOnce(
+        Response.json({ choices: [{ message: { content: draft } }] })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    const files = await generateDocs(options)
+    expect(files['docs/reference.md']).toContain('https://github.com/new/hello')
+    const reads = fetchMock.mock.calls.slice(0, 5)
+    expect(reads.map(([url]) => url)).toEqual([
+      api + '/repos/example/hello',
+      api + '/repositories/42',
+      api + '/repos/new/hello/contents',
+      api + '/repos/new/hello/readme',
+      api + '/repos/newer/hello/readme'
+    ])
+    for (const [, init] of reads) {
+      expect(init).toMatchObject({ credentials: 'omit', redirect: 'manual' })
+    }
+    expect(JSON.stringify(reads)).not.toContain(apiKey)
+  })
+
+  test.each([
+    'https://api.github.com.evil.test/repositories/42',
+    'https://token@api.github.com/repositories/42',
+    'http://api.github.com/repositories/42',
+    'https://api.github.com/repos/new/hello/issues',
+    'https://api.github.com/repositories/42?token=x',
+    'https://api.github.com/users/new'
+  ])('rejects unsafe GitHub redirects to %s', async (target) => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(null, { status: 301, headers: { location: target } })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(generateDocs(options)).rejects.toThrow('new GitHub URL')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  test('explains browser redirects and stops redirect loops', async () => {
+    const opaque = Object.defineProperty(new Response(null), 'type', {
+      value: 'opaqueredirect'
+    })
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(opaque)
+      .mockResolvedValue(
+        Response.redirect('https://api.github.com/repositories/42')
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(generateDocs(options)).rejects.toThrow('new GitHub URL')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await expect(generateDocs(options)).rejects.toThrow('new GitHub URL')
+    expect(fetchMock).toHaveBeenCalledTimes(5)
+  })
+
+  test('keeps fine-tuned IDs in OpenAI request bodies only', async () => {
+    const model = 'ft:gpt-4o-mini-2024-07-18:example::abc123'
+    const fetchMock = mockGitHub().mockResolvedValueOnce(
+      Response.json({ choices: [{ message: { content: draft } }] })
+    )
+    await expect(
+      generateDocs({ ...options, provider: 'gemini', model })
+    ).rejects.toThrow('Invalid model')
+    await expect(
+      generateDocs({ ...options, model: model + '/other' })
+    ).rejects.toThrow('Invalid model')
+    expect(fetchMock).not.toHaveBeenCalled()
+    await generateDocs({ ...options, model })
+    expect(fetchMock.mock.calls[4][1]?.body).toContain(model)
+  })
+
   test('never sends private data or an ungrounded prompt to a provider', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -177,7 +261,7 @@ describe('Carbon site generation', () => {
         {
           heading: 'Snippet',
           text: '{{ invalid( }}\n\n<!--@include: ./private.txt -->',
-          code: '```\n\n<script setup>throw Error("Should not execute")</script>'
+          code: '```\n\n<ScRiPt setup>throw Error("Should not execute")</ScRiPt>'
         }
       ]
     })
@@ -192,8 +276,8 @@ describe('Carbon site generation', () => {
       'excludeIndexPage: false'
     )
     expect(files['../write-outside']).toBeUndefined()
-    expect(markdown).toContain('&lt;script setup&gt;')
-    expect(markdown).not.toMatch(/<script|<!--|{{|```\n/)
+    expect(markdown).toContain('&lt;ScRiPt setup&gt;')
+    expect(markdown).not.toMatch(/<script|<!--|{{|```\n/i)
   })
 
   test('rejects a credential echoed in a draft', async () => {

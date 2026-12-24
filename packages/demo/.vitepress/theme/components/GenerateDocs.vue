@@ -25,7 +25,7 @@ onMounted(() => {
 })
 let controller: AbortController | undefined
 const invalidModel = computed(
-  () => model.value.trim() && !isModelId(model.value.trim())
+  () => model.value.trim() && !isModelId(model.value.trim(), provider.value)
 )
 const command = computed(() => {
   if (!repo.value || invalidModel.value) return ''
@@ -180,6 +180,9 @@ async function submit() {
             <div v-if="invalidModel" id="model-help" class="hint error">
               Check the model ID. Use letters, numbers, dots, dashes and
               underscores.
+              <span v-if="provider === 'openai'"
+                >Fine-tuned IDs starting with ft: can include colons.</span
+              >
             </div>
           </div>
         </div>

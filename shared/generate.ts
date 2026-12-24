@@ -37,11 +37,11 @@ export async function generateDocs({
   if (!key)
     throw new Error(`Set ${providers[provider].key} before generating docs.`)
   const modelId = model?.trim() || providers[provider].model
-  if (!isModelId(modelId)) throw new Error('Invalid model ID.')
+  if (!isModelId(modelId, provider)) throw new Error('Invalid model ID.')
 
   signal?.throwIfAborted()
   onProgress?.('reading')
-  const context = await readRepository(repo, signal)
+  const { repository, context } = await readRepository(repo, signal)
   signal?.throwIfAborted()
   onProgress?.('generating')
   const draft = await draftDocs(
@@ -52,7 +52,7 @@ export async function generateDocs({
     signal
   )
   signal?.throwIfAborted()
-  const files = createProject(repo, draft)
+  const files = createProject(repository, draft)
   if (
     key.length >= 8 &&
     Object.values(files).some((source) => source.includes(key))

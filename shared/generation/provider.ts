@@ -8,8 +8,16 @@ export const providers = {
 
 export type Provider = keyof typeof providers
 
-export function isModelId(model: string): boolean {
-  return /^[a-z0-9][a-z0-9._-]{0,127}$/i.test(model)
+export function isModelId(model: string, provider: Provider): boolean {
+  if (/^[a-z0-9][a-z0-9._-]{0,127}$/i.test(model)) return true
+  // OpenAI fine-tunes may omit the organization or suffix between colons.
+  return (
+    provider === 'openai' &&
+    model.length <= 256 &&
+    /^ft:[a-z0-9][a-z0-9._-]*:[a-z0-9._-]*:[a-z0-9._-]*:[a-z0-9_-]+(?::ckpt-step-\d+)?$/i.test(
+      model
+    )
+  )
 }
 
 const instructions = `Write concise developer documentation in English based only on the supplied public GitHub repository data.

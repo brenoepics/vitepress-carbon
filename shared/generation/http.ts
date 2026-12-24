@@ -18,16 +18,49 @@ export async function request(
     )
   }
 
-  const response = await fetch(url, {
-    ...init,
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    redirect: 'error',
-    cache: 'no-store'
-  }).catch(() => {
-    throw networkError()
-  })
+  const github = service === 'GitHub' && !init.method
+  const send = (target: string) =>
+    fetch(target, {
+      ...init,
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: github ? 'manual' : 'error',
+      cache: 'no-store'
+    }).catch(() => {
+      throw networkError()
+    })
+
+  let response = await send(url)
+  // A moved repository points to the same resource under its numeric ID or
+  // new owner/name. Browsers hide Location on manual redirects.
+  if (github) {
+    const suffix = url.split('/').slice(6).join('/')
+    for (
+      let hops = 0;
+      response.type === 'opaqueredirect' ||
+      [301, 302, 303, 307, 308].includes(response.status);
+      hops++
+    ) {
+      await response.body?.cancel()
+      const location = response.headers.get('location') ?? ''
+      const match =
+        /^(?:https:\/\/api\.github\.com)?\/(?:repositories\/[1-9]\d*|repos\/[a-z0-9][a-z0-9-]{0,38}\/(?!\.+(?:\/|$))[a-z0-9_.-]{1,100})(\/.*)?$/i.exec(
+          location
+        )
+      if (
+        hops >= 3 ||
+        response.type === 'opaqueredirect' ||
+        !match ||
+        (match[1] ?? '') !== (suffix ? '/' + suffix : '')
+      ) {
+        throw new Error(
+          'The repository may have moved. Enter its new GitHub URL and try again.'
+        )
+      }
+      response = await send(new URL(location, url).href)
+    }
+  }
 
   if (!response.ok || !response.body) {
     await response.body?.cancel()
