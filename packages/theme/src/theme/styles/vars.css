@@ -694,11 +694,19 @@
   --vp-badge-note-bg: var(--vp-c-note-soft);
 
   --vp-badge-important-border: transparent;
-  --vp-badge-important-text: var(--vp-c-important-1);
+  --vp-badge-important-text: color-mix(
+    in srgb,
+    var(--vp-c-important-1) 80%,
+    var(--vp-c-text-1)
+  );
   --vp-badge-important-bg: var(--vp-c-important-soft);
 
   --vp-badge-caution-border: transparent;
-  --vp-badge-caution-text: var(--vp-c-caution-1);
+  --vp-badge-caution-text: color-mix(
+    in srgb,
+    var(--vp-c-caution-1) 80%,
+    var(--vp-c-text-1)
+  );
   --vp-badge-caution-bg: var(--vp-c-caution-soft);
 
   --vp-badge-tip-border: transparent;
@@ -710,7 +718,11 @@
   --vp-badge-warning-bg: var(--vp-c-warning-soft);
 
   --vp-badge-danger-border: transparent;
-  --vp-badge-danger-text: var(--vp-c-danger-1);
+  --vp-badge-danger-text: color-mix(
+    in srgb,
+    var(--vp-c-danger-1) 80%,
+    var(--vp-c-text-1)
+  );
   --vp-badge-danger-bg: var(--vp-c-danger-soft);
 }
 

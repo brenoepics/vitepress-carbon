@@ -12,6 +12,8 @@ import type {
   VitePressData
 } from 'vitepress'
 import type MarkdownIt from 'markdown-it'
+import type { CarbonLayout } from './composables/layout.js'
+import type { MenuItem } from './composables/outline.js'
 
 export interface PageSplitSection {
   anchor?: string
@@ -53,6 +55,10 @@ export interface ModalTranslations {
 }
 
 export namespace CarbonTheme {
+  export type Layout = CarbonLayout
+  /** Server-rendered outline entries gain their DOM element on hydration. */
+  export type OutlineItem = MenuItem
+
   export interface Config {
     /**
      * The logo file of the site.

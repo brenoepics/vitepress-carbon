@@ -130,16 +130,20 @@ export async function pageText(path: string, signal: AbortSignal) {
     template.content.querySelector('main')
   if (!content) return new Map<string, string>()
   for (const node of content.querySelectorAll(
-    'style,script,iframe,object,svg,button,[aria-hidden="true"]'
+    'style,script,iframe,object,svg,button,[aria-hidden="true"],.line-numbers-wrapper,[class*="language-"] > .lang'
   ))
     node.remove()
+  // Detached nodes have no layout. Preserve word boundaries between list
+  // items, code lines and table cells without reading innerText.
+  for (const block of content.querySelectorAll('li,td,th,p,pre,.line,br'))
+    block.after(' ')
   return sectionText(content)
 }
 
 export function excerpt(text: string, pattern?: RegExp) {
   const index = pattern ? text.search(pattern) : -1
-  const start = Math.max(0, index - 80)
-  const end = start + 280
+  const start = Math.max(0, index - 56)
+  const end = start + 180
   return (
     (start ? '…' : '') +
     highlight(text.slice(start, end), pattern) +

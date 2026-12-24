@@ -50,7 +50,9 @@ describe('local search', () => {
       <p>Read the <strong>guide</strong>.</p>
       <h2><a href="#usage">Usage</a></h2>
       <p>See &lt;examples&gt;.</p><script>not content</script>
-      <button>Copy</button><iframe>hidden</iframe></main>`)
+      <button>Copy</button><iframe>hidden</iframe>
+      <h2 id="files">Files</h2><ul><li>main.ts</li><li>index.ts</li></ul>
+      <div class="language-js"><span class="lang">js</span><pre><code><span class="line">a</span><span class="line">b</span></code></pre></div></main>`)
     )
     vi.stubGlobal('fetch', fetch)
     const signal = new AbortController().signal
@@ -59,6 +61,7 @@ describe('local search', () => {
     expect(fetch).toHaveBeenCalledOnce()
     expect(text.get('')).toBe('Read the guide.')
     expect(text.get('usage')).toBe('See <examples>.')
+    expect(text.get('files')).toBe('main.ts index.ts a b')
     expect(
       excerpt(text.get('usage')!, termsPattern(new Set(['examples'])))
     ).toBe('See &lt;<mark>examples</mark>&gt;.')
