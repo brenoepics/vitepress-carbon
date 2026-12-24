@@ -42,11 +42,15 @@ const nav: CarbonTheme.NavItem[] = [
     text: 'Examples',
     activeMatch: `^/examples/`,
     items: examplesItems
-  }
+  },
+  { text: 'Generate docs', link: '/generate' }
 ]
 
 const sidebar = [
-  { text: 'Guide', items: guideGroupItems },
+  {
+    text: 'Guide',
+    items: [...guideGroupItems, { text: 'Generate docs', link: '/generate' }]
+  },
   { text: 'Theme', items: themeGroupItems },
   { text: 'Components', items: componentGroupItems },
   { text: 'Examples', items: examplesItems }
@@ -159,20 +163,29 @@ export default defineConfigWithTheme<ThemeConfig>({
         name: 'twitter:card',
         content: 'summary_large_image'
       }
-    ],
-    [
-      'script',
-      {
-        async: '',
-        src: 'https://www.googletagmanager.com/gtag/js?id=AW-16586074464'
-      }
-    ],
-    [
-      'script',
-      {},
-      `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'AW-16586074464');`
     ]
   ],
+
+  // Keep third-party scripts out of the document handling a provider key.
+  async transformHead(context) {
+    const head = (await baseConfig.transformHead?.(context)) ?? []
+    if (context.pageData.relativePath === 'generate.md') return head
+    return [
+      ...head,
+      [
+        'script',
+        {
+          async: '',
+          src: 'https://www.googletagmanager.com/gtag/js?id=AW-16586074464'
+        }
+      ],
+      [
+        'script',
+        {},
+        `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'AW-16586074464');`
+      ]
+    ]
+  },
 
   vite: {
     build: {

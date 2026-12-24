@@ -10,6 +10,7 @@
     "serve": "pnpm run demo-build && vitepress serve"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "vitepress-carbon": "workspace:*"
   },
   "devDependencies": {
