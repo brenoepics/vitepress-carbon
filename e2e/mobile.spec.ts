@@ -2,6 +2,24 @@ import { expect, gotoHydrated, test } from './fixtures'
 
 // Runs under the `mobile` project only (see playwright.config.ts).
 
+test('the title keeps its glow without crowding the smallest screens', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await gotoHydrated(page, '/')
+  await expect(page.locator('.VPHero .name')).not.toHaveCSS(
+    'text-shadow',
+    'none'
+  )
+  await expect(page.locator('.git-highlight')).toBeHidden()
+  await expect(
+    page.getByRole('link', { name: 'Get started', exact: true }).first()
+  ).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  )
+})
+
 test('hamburger opens the nav screen and locks body scroll', async ({
   page
 }) => {

@@ -5,6 +5,9 @@ pageClass: docs-home
 hero:
   name: VitePress Carbon
   tagline: A GitHub-style theme for VitePress. Write in Markdown and give readers familiar navigation, search and code examples.
+  icon:
+    src: /logo.svg
+    alt: ''
   image:
     src: /bg.svg
     alt: ''
@@ -84,6 +87,9 @@ export default VPCarbon
 <ContributorWall />
 
 <style>
+.docs-home {
+  --vp-home-hero-name-color: var(--vp-c-green-1);
+}
 .docs-home .docs-columns {
   display: grid;
   gap: var(--vp-space-32);

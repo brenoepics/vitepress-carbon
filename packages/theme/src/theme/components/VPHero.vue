@@ -34,7 +34,7 @@ const hasImage = computed(
 </script>
 
 <template>
-  <div class="VPHero" :class="{ 'has-image': hasImage }">
+  <div class="VPHero" :class="{ 'has-image': hasImage, 'has-highlight': icon }">
     <div class="container">
       <div class="main">
         <VPHighlight v-if="icon" class="git-highlight" :icon="icon" />
@@ -124,6 +124,11 @@ const hasImage = computed(
   color: var(--vp-home-hero-name-color);
 }
 
+/* Keep the accent local to heroes that opt into the side highlight. */
+.has-highlight .name {
+  text-shadow: 0 0 var(--vp-space-24) var(--vp-home-hero-glow);
+}
+
 .clip {
   background: var(--vp-home-hero-name-background);
   background-clip: text;
@@ -154,6 +159,23 @@ const hasImage = computed(
   position: relative;
   display: grid;
   place-items: center;
+}
+
+.has-highlight .image-container {
+  isolation: isolate;
+}
+
+.has-highlight .image-container::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(-1 * var(--vp-space-32)) calc(-1 * var(--vp-space-24));
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--vp-home-hero-glow),
+    transparent
+  );
 }
 
 .image-bg {

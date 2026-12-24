@@ -169,12 +169,12 @@ link handling and icon) and a `<span>` otherwise.
 The glowing gradient highlight used by the home hero (see
 [Home Page](./home-component#customize-the-highlight)).
 
-| Prop                    | Type               | Default                                                         | Description                          |
-| ----------------------- | ------------------ | --------------------------------------------------------------- | ------------------------------------ |
-| `glowingActive`         | `boolean`          | `false`                                                         | Enables the glow animation.          |
-| `glowingIcon`           | `string`           | `var(--vp-c-brand-3)`                                           | Glow background color.               |
-| `stringHighlightColors` | `string[]`         | `['transparent', 'var(--vp-c-brand-1)', 'var(--vp-c-brand-3)']` | Gradient stops of the vertical line. |
-| `icon`                  | `string \| object` | code icon                                                       | Icon shown inside the highlight.     |
+| Prop                    | Type               | Default                                                         | Description                                              |
+| ----------------------- | ------------------ | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `glowingActive`         | `boolean`          | `false`                                                         | Keeps the glow pulsing unless reduced motion is enabled. |
+| `glowingIcon`           | `string`           | `var(--vp-c-brand-3)`                                           | Glow background color.                                   |
+| `stringHighlightColors` | `string[]`         | `['transparent', 'var(--vp-c-brand-1)', 'var(--vp-c-brand-3)']` | Gradient stops of the vertical line.                     |
+| `icon`                  | `string \| object` | code icon                                                       | Icon shown inside the highlight.                         |
 
 ### VPFeatures
 

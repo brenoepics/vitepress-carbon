@@ -47,6 +47,20 @@ hero:
 
 ## Customize the highlight
 
+Place your logo in the public directory and set `hero.icon` to add a highlight beside the project name. Leave `alt` empty if the name already identifies your project.
+
+```yaml
+hero:
+  name: My project
+  icon:
+    src: /logo.svg
+    alt: ''
+```
+
+The logo pulses twice when you hover over the hero or focus a link inside it. With reduced motion enabled, the glow stays still. On narrow screens only the title glow remains.
+
+Use `--vp-home-hero-glow` to tint the glow behind the name and artwork. Set `--vp-home-hero-name-color` separately to change the lettering.
+
 The standalone `VPHighlight` component accepts a `glowingIcon` color. Use a theme token so the highlight adapts to both appearances.
 
 ```vue
