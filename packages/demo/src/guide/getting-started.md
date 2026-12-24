@@ -1,11 +1,10 @@
 # Getting Started
 
+Add Carbon to an existing VitePress site. To start from scratch, [create a new project](./introduction#installation) first.
+
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) version 18 or higher.
-- Terminal for accessing VitePress via its command line interface (CLI).
-- Text Editor with [Markdown](https://en.wikipedia.org/wiki/Markdown) syntax support.
-  - [VSCode](https://code.visualstudio.com/) is recommended, along with the [official Vue extension](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
+Use [Node.js](https://nodejs.org/) 22.18 or later and open a terminal in the directory containing your VitePress project’s `package.json`.
 
 ## Install
 
@@ -29,7 +28,27 @@ bun add vitepress-carbon
 
 :::
 
+## Enable the theme
+
+Create `.vitepress/theme/index.js` inside your docs directory. If you already have a custom theme, [extend Carbon](./extending-theme) to keep your changes.
+
+```js
+import { VPCarbon } from 'vitepress-carbon'
+
+export default VPCarbon
+```
+
+## Preview your site
+
+Run your existing VitePress development script. For a site in `docs/`, you can also run the following command from the project root.
+
+```sh
+npx vitepress dev docs
+```
+
+Open the local URL printed in your terminal, then [configure navigation and search](./configuration).
+
 ## References
 
-- [Using a Custom Theme in VitePress](https://vitepress.dev/guide/custom-theme#using-a-custom-theme)
-- [Extending the Default Theme in VitePress](https://vitepress.dev/guide/extending-default-theme)
+- [Using a custom theme in VitePress](https://vitepress.dev/guide/custom-theme#using-a-custom-theme)
+- [Extending the default theme in VitePress](https://vitepress.dev/guide/extending-default-theme)

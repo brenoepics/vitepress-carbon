@@ -17,8 +17,8 @@ const isChildActive = (navItem: CarbonTheme.NavItem) => {
   if ('link' in navItem) {
     return isActive(
       page.value.relativePath,
-      navItem.link,
-      !!props.item.activeMatch
+      navItem.activeMatch || navItem.link,
+      !!navItem.activeMatch
     )
   }
 

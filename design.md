@@ -27,7 +27,7 @@ high‑contrast, and legible in both light and dark modes.
 
 ---
 
-## 2. Color
+## 2. Colors
 
 Color is expressed as **semantic roles**, not raw swatches. Each role resolves to a
 `foreground` (text/icon), an `emphasis` (solid fill), and a `muted` (subtle tint)
@@ -192,28 +192,35 @@ Use 1–2 for resting cards, 3 for popovers/dropdowns, 4–5 for modals.
 
 ---
 
+## Components
+
+- Navigation uses 32px controls and a coral underline for the active section. The sidebar switches to a drawer below 960px. The page outline moves into the local navigation below 1280px.
+- The document toolbar groups the current page, Markdown actions and the edit link. Show the update date and adjacent pages below the article.
+- Use the default radius for buttons and code blocks. Code groups share a single border. Long lines scroll inside the example.
+- Use the `--vp-space-*`, `--vp-radius-*` and `--vp-font-size-*` scales for component dimensions. The space suffix is the nominal size in pixels at the default root font size.
+
 ## Appendix — role → implementation token
 
 Concrete variables in [`vars.css`](packages/theme/src/theme/styles/vars.css). The theme applies
 this system with a blue accent for links and a green accent for primary actions.
 
-| System role      | `--vp-*` token                     | Light                 | Dark                  |
-| ---------------- | ---------------------------------- | --------------------- | --------------------- |
-| `canvas.default` | `--vp-c-bg`                        | `#ffffff`             | `#0d1117`             |
-| `canvas.muted`   | `--vp-c-bg-alt` / `--vp-c-bg-soft` | `#f6f6f7`             | `#010409` / `#161b22` |
-| `fg.default`     | `--vp-c-text-1`                    | `rgb(60 60 67)`       | `#c9d1d9`             |
-| `fg.muted`       | `--vp-c-text-2`                    | `rgb(60 60 67 / .78)` | `#8b949e`             |
-| `border.default` | `--vp-c-border`                    | `#576069`             | `#30363d`             |
-| `border.muted`   | `--vp-c-divider`                   | `#e2e2e3`             | `#2e2e32`             |
-| `accent`         | `--vp-c-brand-1`                   | `#2f81f7`             | `#58a6ff`             |
-| `success`        | `--vp-c-success-*`                 | green                 | green                 |
-| `attention`      | `--vp-c-warning-*`                 | yellow                | yellow                |
-| `danger`         | `--vp-c-danger-*`                  | red                   | red                   |
-| `done`           | `--vp-c-important-*`               | purple                | purple                |
-| `font.sans`      | `--vp-font-family-base`            | —                     | —                     |
-| `font.mono`      | `--vp-font-family-mono`            | —                     | —                     |
-| elevation 1–5    | `--vp-shadow-1` … `--vp-shadow-5`  | —                     | —                     |
-| layout width     | `--vp-layout-max-width`            | `1440px`              | —                     |
-| doc width        | `--vp-doc-content-max-width`       | `800px`               | —                     |
+| System role      | `--vp-*` token                     | Light     | Dark                  |
+| ---------------- | ---------------------------------- | --------- | --------------------- |
+| `canvas.default` | `--vp-c-bg`                        | `#ffffff` | `#0d1117`             |
+| `canvas.muted`   | `--vp-c-bg-alt` / `--vp-c-bg-soft` | `#f6f8fa` | `#010409` / `#151b23` |
+| `fg.default`     | `--vp-c-text-1`                    | `#1f2328` | `#f0f6fc`             |
+| `fg.muted`       | `--vp-c-text-2`                    | `#59636e` | `#9198a1`             |
+| `border.default` | `--vp-c-border`                    | `#d1d9e0` | `#3d444d`             |
+| `border.muted`   | `--vp-c-divider`                   | `#d1d9e0` | `#3d444d`             |
+| `accent`         | `--vp-c-brand-1`                   | `#0969da` | `#4493f8`             |
+| `success`        | `--vp-c-success-*`                 | green     | green                 |
+| `attention`      | `--vp-c-warning-*`                 | yellow    | yellow                |
+| `danger`         | `--vp-c-danger-*`                  | red       | red                   |
+| `done`           | `--vp-c-important-*`               | purple    | purple                |
+| `font.sans`      | `--vp-font-family-base`            | —         | —                     |
+| `font.mono`      | `--vp-font-family-mono`            | —         | —                     |
+| elevation 1–5    | `--vp-shadow-1` … `--vp-shadow-5`  | —         | —                     |
+| layout width     | `--vp-layout-max-width`            | `1440px`  | —                     |
+| doc width        | `--vp-doc-content-max-width`       | `800px`   | —                     |
 
 When you touch UI, work top‑down: pick the **role** here, use the mapped **token**, and only edit `vars.css` if the value genuinely doesn't exist yet.

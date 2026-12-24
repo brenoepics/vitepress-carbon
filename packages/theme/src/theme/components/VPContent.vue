@@ -99,6 +99,11 @@ const { hasSidebar } = useSidebar()
 
   .VPContent.has-sidebar {
     margin: var(--vp-layout-top-height, 0px) 0 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPContent.has-sidebar {
     padding-left: var(--vp-sidebar-width);
   }
 }

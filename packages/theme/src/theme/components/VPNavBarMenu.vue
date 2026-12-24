@@ -30,14 +30,29 @@ const { theme } = useData()
 <style scoped>
 .VPNavBarMenu {
   display: none;
-  gap: 5px;
-  margin-inline: 5px;
 }
 
 @media (min-width: 768px) {
   .VPNavBarMenu {
     display: flex;
     align-items: center;
+    min-width: 0;
+    gap: var(--vp-space-4);
   }
+}
+
+.VPNavBarMenu > .active {
+  position: relative;
+  color: var(--vp-c-nav-title);
+  font-weight: 600;
+}
+
+.VPNavBarMenu > .active::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + var(--vp-nav-height) / 2 - 2px);
+  height: 2px;
+  background-color: var(--vp-nav-active-indicator);
 }
 </style>

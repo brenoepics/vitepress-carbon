@@ -1,10 +1,8 @@
 <script lang="ts" setup>
 import { useWindowScroll } from '@vueuse/core'
-import { onContentUpdated } from 'vitepress'
 import { computed, onMounted, ref } from 'vue'
 import { useData } from '../composables/data'
 import { useLocalNav } from '../composables/local-nav'
-import { getHeaders } from '../composables/outline'
 import { useSidebar } from '../composables/sidebar'
 import VPLocalNavOutlineDropdown from './VPLocalNavOutlineDropdown.vue'
 import VPIconAlignLeft from './icons/VPIconAlignLeft.vue'
@@ -28,10 +26,6 @@ onMounted(() => {
       '--vp-nav-height'
     )
   )
-})
-
-onContentUpdated(() => {
-  headers.value = getHeaders(frontmatter.value.outline ?? theme.value.outline)
 })
 
 const empty = computed(() => {
@@ -63,6 +57,8 @@ const classes = computed(() => {
       <button
         v-if="hasSidebar"
         class="menu"
+        type="button"
+        aria-haspopup="dialog"
         :aria-expanded="open"
         aria-controls="VPSidebarNav"
         @click="$emit('open-menu')"
@@ -85,7 +81,7 @@ const classes = computed(() => {
   /*rtl:ignore*/
   left: 0;
   z-index: var(--vp-z-index-local-nav);
-  border-bottom: 1px solid var(--vp-c-gutter);
+  border-bottom: 1px solid var(--vp-c-divider);
   padding-top: var(--vp-layout-top-height, 0px);
   width: 100%;
   background-color: var(--vp-local-nav-bg-color);
@@ -99,12 +95,15 @@ const classes = computed(() => {
   .VPLocalNav {
     top: var(--vp-nav-height);
   }
+}
 
+@media (min-width: 960px) {
   .VPLocalNav.has-sidebar {
     padding-left: var(--vp-sidebar-width);
   }
 
-  .VPLocalNav.empty {
+  .VPLocalNav.empty,
+  .VPLocalNav .menu {
     display: none;
   }
 }
@@ -115,62 +114,39 @@ const classes = computed(() => {
   }
 }
 
-@media (min-width: 1440px) {
-  .VPLocalNav.has-sidebar {
-    padding-left: calc(
-      (100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)
-    );
-  }
-}
-
 .container {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--vp-space-8);
+  padding-inline: var(--vp-space-16);
 }
 
 .menu {
   display: flex;
   align-items: center;
-  padding: 12px 24px 11px;
-  line-height: 24px;
-  font-size: 12px;
+  gap: var(--vp-space-8);
+  min-height: var(--vp-space-48);
+  font-size: var(--vp-font-size-sm);
   font-weight: 500;
-  color: var(--vp-c-text-2);
-  transition: color 0.5s;
+  line-height: var(--vp-space-20);
+  overflow-wrap: anywhere;
 }
 
 .menu:hover {
-  color: var(--vp-c-text-1);
-  transition: color 0.25s;
-}
-
-@media (min-width: 768px) {
-  .menu {
-    padding: 0 32px;
-  }
-}
-
-@media (min-width: 768px) {
-  .menu {
-    display: none;
-  }
+  color: var(--vp-c-brand-1);
 }
 
 .menu-icon {
-  margin-right: 8px;
-  width: 16px;
-  height: 16px;
+  flex-shrink: 0;
+  width: var(--vp-space-16);
+  height: var(--vp-space-16);
   fill: currentColor;
 }
 
-.VPOutlineDropdown {
-  padding: 12px 24px 11px;
-}
-
 @media (min-width: 768px) {
-  .VPOutlineDropdown {
-    padding: 12px 32px 11px;
+  .container {
+    padding-inline: var(--vp-space-32);
   }
 }
 </style>

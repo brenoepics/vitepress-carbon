@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 /* oxlint-disable @typescript-eslint/no-explicit-any */
-import { ref } from 'vue'
+import { onClickOutside, onKeyStroke } from '@vueuse/core'
+import { nextTick, ref, useId } from 'vue'
 import { useFlyout } from '../composables/flyout'
 import VPIconChevronDown from './icons/VPIconChevronDown.vue'
 import VPIconMoreHorizontal from './icons/VPIconMoreHorizontal.vue'
@@ -16,10 +17,43 @@ defineProps<{
 const open = ref(false)
 const el = ref<HTMLElement>()
 
-useFlyout({ el, onBlur })
+const trigger = ref<HTMLButtonElement>()
+const menu = ref<HTMLElement>()
+const id = useId()
 
-function onBlur() {
+useFlyout({ el, onBlur: close })
+onClickOutside(el, close)
+onKeyStroke('Escape', () => {
+  if (!open.value) return
+  close()
+  if (el.value?.contains(document.activeElement)) trigger.value?.focus()
+})
+
+function close() {
   open.value = false
+}
+
+async function moveFocus(step: number) {
+  open.value = true
+  await nextTick()
+  const links = menu.value?.querySelectorAll<HTMLElement>(
+    'a[href], button:not(:disabled)'
+  )
+  if (!links?.length) return
+  const index = Array.from(links).findIndex(
+    (link) => link === document.activeElement
+  )
+  const next =
+    index < 0
+      ? step > 0
+        ? 0
+        : links.length - 1
+      : (index + step + links.length) % links.length
+  links[next]?.focus()
+}
+
+function onMenuClick(event: MouseEvent) {
+  if ((event.target as Element).closest('a[href]')) close()
 }
 </script>
 
@@ -27,13 +61,14 @@ function onBlur() {
   <div
     class="VPFlyout"
     ref="el"
-    @mouseenter="open = true"
-    @mouseleave="open = false"
+    @keydown.down.prevent="moveFocus(1)"
+    @keydown.up.prevent="moveFocus(-1)"
   >
     <button
       type="button"
       class="button"
-      aria-haspopup="true"
+      ref="trigger"
+      :aria-controls="id"
       :aria-expanded="open"
       :aria-label="label"
       @click="open = !open"
@@ -47,7 +82,7 @@ function onBlur() {
       <VPIconMoreHorizontal v-else class="icon" />
     </button>
 
-    <div class="menu">
+    <div v-show="open" :id="id" ref="menu" class="menu" @click="onMenuClick">
       <VPMenu :items="items">
         <slot />
       </VPMenu>
@@ -58,110 +93,76 @@ function onBlur() {
 <style scoped>
 .VPFlyout {
   position: relative;
-  display: flex;
-  align-items: center;
-  border: 1px solid transparent;
-  border-radius: var(--vp-nav-control-radius);
-  padding-inline: 10px;
-  line-height: 1.4285714286;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--vp-c-nav-text);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+  min-width: 0;
   height: var(--vp-nav-control-height);
-}
-
-.VPFlyout:hover,
-.VPFlyout.active,
-.VPFlyout:has(.button[aria-expanded='true']) {
-  background-color: var(--vp-c-nav-hover-bg);
-  border-color: var(--vp-c-nav-hover-border);
-  color: var(--vp-c-nav-text-hover);
-}
-
-.VPFlyout:active {
-  background-color: var(--vp-c-nav-active-bg);
-}
-
-/* `open` is owned by the component (mouseenter/mouseleave/click) and surfaced
-   as aria-expanded; :focus-within adds the keyboard path. The closed state is
-   the .menu base rule below. */
-.button[aria-expanded='true'] + .menu,
-.VPFlyout:focus-within .menu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
+  color: var(--vp-c-nav-title);
+  font-size: var(--vp-font-size-sm);
 }
 
 .button {
   display: flex;
   align-items: center;
-  color: inherit;
+  justify-content: center;
+  border-radius: var(--vp-nav-control-radius);
+  font-weight: inherit;
+  min-width: var(--vp-nav-control-height);
+  max-width: 100%;
   height: 100%;
+  transition: background-color 0.15s;
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  background-color: var(--vp-c-nav-hover-bg);
+}
+
+.button:active {
+  background-color: var(--vp-c-nav-active-bg);
 }
 
 .text {
   display: flex;
   align-items: center;
-  font-size: 14px;
-  font-weight: 500;
-  color: inherit;
-  transition: color 0.15s ease;
+  gap: var(--vp-space-4);
+  min-width: 0;
+  padding-inline: var(--vp-space-12) var(--vp-space-8);
+  font-size: var(--vp-font-size-sm);
+  font-weight: inherit;
 }
 
-.option-icon {
-  margin-right: 0;
-  width: 16px;
-  height: 16px;
+.text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option-icon,
+.text-icon,
+.icon {
+  width: var(--vp-space-16);
+  height: var(--vp-space-16);
+  flex-shrink: 0;
   fill: currentColor;
 }
 
 .text-icon {
-  margin-left: 4px;
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  transition: transform 0.2s ease;
+  color: var(--vp-c-nav-text);
+  transition: transform 0.15s;
 }
 
-/* Caret points up while the flyout is open. */
-.VPFlyout:has(.button[aria-expanded='true']) .text-icon,
-.VPFlyout:hover .text-icon {
+.button[aria-expanded='true'] .text-icon {
   transform: rotate(180deg);
-}
-
-.icon {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-  transition: fill 0.15s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .VPFlyout,
-  .text-icon {
-    transition: none;
-  }
-
-  .VPFlyout:has(.button[aria-expanded='true']) .text-icon,
-  .VPFlyout:hover .text-icon {
-    transform: none;
-  }
 }
 
 .menu {
   position: absolute;
-  top: calc(var(--vp-nav-height) / 2 + 5px);
-  right: 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-4px);
-  transition:
-    opacity 0.15s ease,
-    visibility 0.15s ease,
-    transform 0.15s ease;
+  top: calc(100% + var(--vp-space-8));
+  inset-inline-end: 0;
+  width: max-content;
+  z-index: 1;
+}
+
+.VPNavBarMenuGroup .menu {
+  inset-inline: 0 auto;
 }
 </style>

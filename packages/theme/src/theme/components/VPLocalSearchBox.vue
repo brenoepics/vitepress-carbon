@@ -26,8 +26,11 @@ import {
   watchEffect,
   type Ref
 } from 'vue'
-import { escapeRegExp } from '../../shared'
+import { escapeRegExp, isActive } from '../../shared'
 import { useData } from '../composables/data'
+import { useSidebar } from '../composables/sidebar'
+import { getFlatSideBarLinks } from '../support/sidebar'
+import { normalizeLink } from '../support/utils'
 import { LRUCache } from '../support/lru'
 import { createSearchTranslate } from '../support/translation'
 import { pathToFile } from '../composables/utils'
@@ -58,11 +61,11 @@ interface Result {
 }
 
 const vitePressData = useData()
-const { activate } = useFocusTrap(el, {
+useFocusTrap(el, {
   immediate: true,
-  allowOutsideClick: true,
-  clickOutsideDeactivates: true,
-  escapeDeactivates: true
+  initialFocus: '#localsearch-input',
+  delayInitialFocus: false,
+  onPostActivate: () => focusSearchInput()
 })
 const { localeIndex, theme } = vitePressData
 const searchIndex = computedAsync(async () =>
@@ -117,7 +120,7 @@ const buttonText = computed(() => {
   return (
     options?.locales?.[localeIndex.value]?.translations?.button?.buttonText ??
     options?.translations?.button?.buttonText ??
-    'Search'
+    'Search docs'
   )
 })
 
@@ -129,9 +132,29 @@ watchEffect(() => {
 
 const results: Ref<(SearchResult & Result)[]> = shallowRef([])
 
+// The sidebar is already ordered by the site author. Offer its first internal
+// destinations while the index loads, without keeping a browsing history.
+const { sidebar } = useSidebar()
+const suggestions = getFlatSideBarLinks(sidebar.value)
+  .filter(
+    ({ link }) =>
+      /^\/(?!\/)/.test(link) &&
+      !isActive(vitePressData.page.value.relativePath, link)
+  )
+  .slice(0, 5)
+  .map(({ link, text }) => ({
+    id: normalizeLink(link),
+    title: text,
+    titles: []
+  }))
+
+const options = computed<(Result & { id: string })[]>(() =>
+  filterText.value ? results.value : suggestions
+)
 const enableNoResults = ref(false)
 
 watch(filterText, () => {
+  results.value = []
   enableNoResults.value = false
 })
 
@@ -155,7 +178,7 @@ debouncedWatch(
       canceled = true
     })
 
-    if (!index) return
+    if (!index || !filterTextValue) return
 
     // Search
     results.value = index
@@ -167,7 +190,7 @@ debouncedWatch(
     const mods = showDetailedListValue
       ? await Promise.all(results.value.map((r) => fetchExcerpt(r.id)))
       : []
-    if (canceled) return
+    if (canceled || filterTextValue !== filterText.value) return
     for (const { id, mod } of mods) {
       const mapId = id.slice(0, id.indexOf('#'))
       let map = cache.get(mapId)
@@ -206,7 +229,7 @@ debouncedWatch(
         })
         app.unmount()
       }
-      if (canceled) return
+      if (canceled || filterTextValue !== filterText.value) return
     }
 
     const terms = new Set<string>()
@@ -222,8 +245,9 @@ debouncedWatch(
     })
 
     await nextTick()
-    if (canceled) return
+    if (canceled || filterTextValue !== filterText.value) return
 
+    if (!terms.size || !mark.value) return
     await new Promise((r) => {
       mark.value?.unmark({
         done: () => {
@@ -231,6 +255,7 @@ debouncedWatch(
         }
       })
     })
+    if (canceled || !el.value) return
     /* eslint-disable no-undef */
     const excerpts: NodeListOf<HTMLElementTagNameMap['div']> =
       el.value!.querySelectorAll('.result .excerpt')! ?? []
@@ -267,76 +292,43 @@ function focusSearchInput(select = true) {
   if (select) searchInput.value?.select()
 }
 
-onMounted(() => {
-  focusSearchInput()
-})
-
-function onSearchBarClick(event: PointerEvent) {
-  if (event.pointerType === 'mouse') {
-    focusSearchInput()
-  }
-}
-
 /* Search keyboard selection */
 
 const selectedIndex = ref(-1)
 const disableMouseOver = ref(false)
 
-watch(results, (r) => {
-  selectedIndex.value = r.length ? 0 : -1
-  scrollToSelectedResult()
-})
+watch(
+  options,
+  (items) => {
+    selectedIndex.value = items.length ? 0 : -1
+    if (resultsEl.value) resultsEl.value.scrollTop = 0
+  },
+  { immediate: true }
+)
 
-function scrollToSelectedResult() {
+function moveSelection(step: number) {
+  const count = options.value.length
+  if (!count) return
+  selectedIndex.value = (selectedIndex.value + step + count) % count
+  disableMouseOver.value = true
   nextTick(() => {
-    const selectedEl = document.querySelector('.result.selected')
-    if (selectedEl) {
-      selectedEl.scrollIntoView({
-        block: 'nearest'
-      })
-    }
+    resultsEl.value
+      ?.querySelector('.selected')
+      ?.scrollIntoView({ block: 'nearest' })
   })
 }
 
-onKeyStroke('ArrowUp', (event) => {
-  event.preventDefault()
-  selectedIndex.value--
-  if (selectedIndex.value < 0) {
-    selectedIndex.value = results.value.length - 1
-  }
-  disableMouseOver.value = true
-  scrollToSelectedResult()
-})
-
-onKeyStroke('ArrowDown', (event) => {
-  event.preventDefault()
-  selectedIndex.value++
-  if (selectedIndex.value >= results.value.length) {
-    selectedIndex.value = 0
-  }
-  disableMouseOver.value = true
-  scrollToSelectedResult()
-})
-
 const router = useRouter()
 
-onKeyStroke('Enter', (e) => {
-  if (e.isComposing) return
-
-  if (e.target instanceof HTMLButtonElement && e.target.type !== 'submit')
-    return
-
-  const selectedPackage = results.value[selectedIndex.value]
-  if (e.target instanceof HTMLInputElement && !selectedPackage) {
-    e.preventDefault()
-    return
-  }
-
-  if (selectedPackage) {
-    router.go(selectedPackage.id)
+function selectResult(event: KeyboardEvent) {
+  if (event.isComposing) return
+  event.preventDefault()
+  const selected = options.value[selectedIndex.value]
+  if (selected) {
+    router.go(selected.id)
     emit('close')
   }
-})
+}
 
 onKeyStroke('Escape', () => {
   emit('close')
@@ -379,10 +371,7 @@ useEventListener('popstate', (event) => {
 const isLocked = useScrollLock(inBrowser ? document.body : null)
 
 onMounted(() => {
-  nextTick(() => {
-    isLocked.value = true
-    nextTick().then(() => activate())
-  })
+  isLocked.value = true
 })
 
 onBeforeUnmount(() => {
@@ -409,11 +398,9 @@ function formMarkRegex(terms: Set<string>) {
   <Teleport to="body">
     <div
       ref="el"
-      role="button"
-      :aria-owns="results?.length ? 'localsearch-list' : undefined"
-      aria-expanded="true"
-      aria-haspopup="listbox"
-      aria-labelledby="localsearch-label"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="buttonText"
       class="VPLocalSearchBox"
     >
       <div class="backdrop" @click="$emit('close')" />
@@ -421,7 +408,7 @@ function formMarkRegex(terms: Set<string>) {
       <div class="shell">
         <form
           class="search-bar"
-          @pointerup="onSearchBarClick($event)"
+          @click.self="focusSearchInput(false)"
           @submit.prevent=""
         >
           <label
@@ -429,6 +416,7 @@ function formMarkRegex(terms: Set<string>) {
             id="localsearch-label"
             for="localsearch-input"
           >
+            <span class="visually-hidden">{{ buttonText }}</span>
             <svg
               class="search-icon"
               width="18"
@@ -451,6 +439,7 @@ function formMarkRegex(terms: Set<string>) {
           <div class="search-actions before">
             <button
               class="back-button"
+              type="button"
               :title="translate('modal.backButtonTitle')"
               @click="$emit('close')"
             >
@@ -476,7 +465,20 @@ function formMarkRegex(terms: Set<string>) {
             v-model="filterText"
             :placeholder="buttonText"
             id="localsearch-input"
-            aria-labelledby="localsearch-label"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="localsearch-list"
+            :aria-expanded="options.length > 0"
+            :aria-activedescendant="
+              selectedIndex >= 0
+                ? `localsearch-item-${selectedIndex}`
+                : undefined
+            "
+            autocomplete="off"
+            spellcheck="false"
+            @keydown.up.prevent="moveSelection(-1)"
+            @keydown.down.prevent="moveSelection(1)"
+            @keydown.enter="selectResult"
             class="search-input"
           />
           <div class="search-actions">
@@ -486,9 +488,8 @@ function formMarkRegex(terms: Set<string>) {
               type="button"
               :class="{ 'detailed-list': showDetailedList }"
               :title="translate('modal.displayDetails')"
-              @click="
-                selectedIndex > -1 && (showDetailedList = !showDetailedList)
-              "
+              :aria-pressed="showDetailedList"
+              @click="showDetailedList = !showDetailedList"
             >
               <svg
                 width="18"
@@ -509,7 +510,7 @@ function formMarkRegex(terms: Set<string>) {
 
             <button
               class="clear-button"
-              type="reset"
+              type="button"
               :disabled="disableReset"
               :title="translate('modal.resetButtonTitle')"
               @click="resetSearch"
@@ -535,24 +536,22 @@ function formMarkRegex(terms: Set<string>) {
 
         <ul
           ref="resultsEl"
-          :id="results?.length ? 'localsearch-list' : undefined"
-          :role="results?.length ? 'listbox' : undefined"
-          :aria-labelledby="results?.length ? 'localsearch-label' : undefined"
+          id="localsearch-list"
+          v-show="options.length"
+          role="listbox"
+          :aria-label="buttonText"
           class="results"
           @mousemove="disableMouseOver = false"
         >
-          <li
-            v-for="(p, index) in results"
-            :key="p.id"
-            role="option"
-            :aria-selected="selectedIndex === index ? 'true' : 'false'"
-          >
+          <li v-for="(p, index) in options" :key="p.id" role="presentation">
             <a
               :href="p.id"
+              role="option"
+              tabindex="-1"
+              :id="`localsearch-item-${index}`"
+              :aria-selected="selectedIndex === index"
               class="result"
-              :class="{
-                selected: selectedIndex === index
-              }"
+              :class="{ selected: selectedIndex === index }"
               :aria-label="[...p.titles, p.title].join(' > ')"
               @mouseenter="!disableMouseOver && (selectedIndex = index)"
               @focusin="selectedIndex = index"
@@ -560,7 +559,23 @@ function formMarkRegex(terms: Set<string>) {
             >
               <div>
                 <div class="titles">
-                  <span class="title-icon">#</span>
+                  <svg
+                    v-if="!filterText"
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      d="M3 1h7l3 3v11H3zM9 1v4h4M6 8h4m-4 3h4"
+                      stroke="currentColor"
+                      fill="none"
+                      stroke-width="1.3"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <span v-else aria-hidden="true" class="title-icon">#</span>
                   <span
                     v-for="(t, index) in p.titles"
                     :key="index"
@@ -583,7 +598,7 @@ function formMarkRegex(terms: Set<string>) {
                   </span>
                 </div>
 
-                <div v-if="showDetailedList" class="excerpt-wrapper">
+                <div v-if="showDetailedList && p.text" class="excerpt-wrapper">
                   <div v-if="p.text" class="excerpt" inert>
                     <div class="vp-doc" v-html="p.text" />
                   </div>
@@ -593,16 +608,17 @@ function formMarkRegex(terms: Set<string>) {
               </div>
             </a>
           </li>
-          <li
-            v-if="filterText && !results.length && enableNoResults"
-            class="no-results"
-          >
-            {{ translate('modal.noResultsText') }} "<strong>{{
-              filterText
-            }}</strong
-            >"
-          </li>
         </ul>
+        <p
+          v-if="filterText && !results.length && enableNoResults"
+          class="no-results"
+          role="status"
+        >
+          {{ translate('modal.noResultsText') }} "<strong>{{
+            filterText
+          }}</strong
+          >"
+        </p>
 
         <div class="search-keyboard-shortcuts">
           <span>
@@ -680,197 +696,177 @@ function formMarkRegex(terms: Set<string>) {
 
 .shell {
   position: relative;
-  padding: 12px;
-  margin: 64px auto;
+  margin: var(--vp-space-64) auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
   background: var(--vp-local-search-bg);
-  width: min(100vw - 60px, 900px);
-  height: min-content;
-  max-height: min(100vh - 128px, 900px);
+  width: min(46rem, 100% - var(--vp-space-32));
+  height: fit-content;
+  max-height: calc(100dvh - var(--vp-space-128));
   border: 1px solid var(--vp-c-border);
-  border-radius: 12px;
-}
-
-@media (max-width: 767px) {
-  .shell {
-    margin: 0;
-    width: 100vw;
-    height: 100vh;
-    max-height: none;
-    border-radius: 0;
-  }
+  border-radius: var(--vp-radius-large);
+  box-shadow: var(--vp-shadow-4);
+  overflow: hidden;
 }
 
 .search-bar {
-  border: 1px solid var(--vp-c-border);
-  border-radius: 4px;
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  gap: var(--vp-space-8);
+  border: 1px solid var(--vp-c-border);
+  border-radius: var(--vp-radius-default);
+  margin: var(--vp-space-12);
+  padding: var(--vp-space-4) var(--vp-space-6);
   cursor: text;
 }
 
-@media (max-width: 767px) {
-  .search-bar {
-    padding: 0 8px;
-  }
-}
-
 .search-bar:focus-within {
-  border-color: var(--color-action-list-item-default-active-border);
+  border-color: var(--vp-c-brand-1);
+  outline: 1px solid var(--vp-c-brand-1);
 }
 
 .search-icon {
-  margin: 8px;
-}
-
-@media (max-width: 767px) {
-  .search-icon {
-    display: none;
-  }
+  margin-inline-start: var(--vp-space-4);
+  color: var(--vp-c-text-2);
 }
 
 .search-input {
-  padding: 6px 12px;
-  font-size: inherit;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--vp-font-size-md);
+  font-family: inherit;
 }
 
-@media (max-width: 767px) {
-  .search-input {
-    padding: 6px 4px;
-  }
+.search-input::placeholder {
+  color: var(--vp-c-text-2);
 }
 
 .search-actions {
   display: flex;
-  gap: 4px;
-}
-
-@media (any-pointer: coarse) {
-  .search-actions {
-    gap: 8px;
-  }
-}
-
-@media (min-width: 769px) {
-  .search-actions.before {
-    display: none;
-  }
+  gap: var(--vp-space-4);
 }
 
 .search-actions button {
-  padding: 8px;
+  display: grid;
+  place-items: center;
+  width: var(--vp-nav-control-height);
+  height: var(--vp-nav-control-height);
+  border-radius: var(--vp-radius-default);
+  color: var(--vp-c-text-2);
 }
 
 .search-actions button:not([disabled]):hover,
 .toggle-layout-button.detailed-list {
+  background-color: var(--vp-c-default-soft);
   color: var(--vp-c-text-1);
 }
 
-.search-actions button.clear-button:disabled {
-  opacity: 0.37;
+.search-actions button:disabled {
+  opacity: 0.4;
 }
 
 .search-keyboard-shortcuts {
-  font-size: 0.8rem;
-  opacity: 75%;
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  line-height: 14px;
+  align-items: center;
+  gap: var(--vp-space-16);
+  font-size: var(--vp-font-size-xs);
+  color: var(--vp-c-text-2);
+  border-top: 1px solid var(--vp-c-divider);
+  padding: var(--vp-space-12) var(--vp-space-16);
+  background: var(--vp-c-bg-soft);
 }
 
 .search-keyboard-shortcuts span {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--vp-space-4);
 }
 
-@media (max-width: 767px) {
-  .search-keyboard-shortcuts {
+.search-keyboard-shortcuts kbd {
+  display: grid;
+  place-items: center;
+  min-width: var(--vp-space-20);
+  height: var(--vp-space-20);
+  line-height: 1;
+  padding-inline: var(--vp-space-4);
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-border);
+  border-radius: var(--vp-radius-small);
+  font-family: var(--vp-font-family-base);
+}
+
+@media (min-width: 768px) {
+  .search-actions.before {
     display: none;
   }
 }
 
-.search-keyboard-shortcuts kbd {
-  background: rgba(128, 128, 128, 0.1);
-  border-radius: 4px;
-  padding: 3px 6px;
-  min-width: 24px;
-  display: inline-block;
-  text-align: center;
-  vertical-align: middle;
-  border: 1px solid rgba(128, 128, 128, 0.15);
-  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+@media (max-width: 767px), (max-height: 420px) {
+  .shell {
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .search-icon,
+  .search-keyboard-shortcuts {
+    display: none;
+  }
+
+  .search-actions.before {
+    display: flex;
+  }
 }
 
 .results {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  overflow-x: hidden;
-  overflow-y: auto;
+  gap: var(--vp-space-2);
+  overflow: hidden auto;
   overscroll-behavior: contain;
+  padding: 0 var(--vp-space-8) var(--vp-space-8);
 }
 
 .result {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 4px;
-  transition: none;
-  line-height: 1rem;
-  border: solid 2px var(--vp-local-search-result-border);
-  outline: none;
-}
-
-.result > div {
-  margin: 12px;
-  width: 100%;
-  overflow: hidden;
-}
-
-@media (max-width: 767px) {
-  .result > div {
-    margin: 8px;
-  }
-}
-
-.titles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  position: relative;
-  z-index: 1001;
-  padding: 2px 0;
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.title.main {
-  font-weight: 500;
-}
-
-.title-icon {
-  opacity: 0.5;
-  font-weight: 500;
-  color: var(--vp-c-text-1);
-}
-
-.title svg {
-  opacity: 0.5;
+  display: block;
+  border-radius: var(--vp-radius-default);
+  border: 1px solid transparent;
+  padding: var(--vp-space-8) var(--vp-space-12);
+  line-height: var(--vp-space-20);
+  font-size: var(--vp-font-size-sm);
+  background-color: var(--vp-local-search-result-bg);
 }
 
 .result.selected {
   --vp-local-search-result-bg: var(--vp-local-search-result-selected-bg);
   border-color: var(--vp-local-search-result-selected-border);
+}
+
+.titles,
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--vp-space-4);
+}
+
+.titles {
+  flex-wrap: wrap;
+  gap: var(--vp-space-8);
+  color: var(--vp-c-text-2);
+}
+
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title.main {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
 }
 
 .excerpt-wrapper {
@@ -931,15 +927,12 @@ function formMarkRegex(terms: Set<string>) {
   z-index: 1000;
 }
 
-.result.selected .titles,
-.result.selected .title-icon {
-  color: var(--vp-c-text-1) !important;
-}
-
 .no-results {
-  font-size: 0.9rem;
+  font-size: var(--vp-font-size-sm);
+  padding: var(--vp-space-24);
   text-align: center;
-  padding: 12px;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
 }
 
 svg {

@@ -6,34 +6,28 @@ exports[`overflow snapshots > VPButton markup with oversized text > VPButton 1`]
 
 exports[`overflow snapshots > VPDoc markup with oversized text > VPDoc 1`] = `
 "<div class="content-top">
-<nav aria-label="Repository files" class="content-file">
+<nav aria-label="Breadcrumb" class="content-file">
 <ul role="list" class="content-ul">
 <li class="content-box">
-<a href="#" class="content-box-item" title="«unbreakable:340»">
+<a href="#" class="content-box-item" aria-current="page" title="«unbreakable:340»">
 <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" class="content-box-icon" aria-hidden="true">
 <path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z">
 </path>
 </svg>
+<!--v-if-->
+<!--v-if-->
 <span class="content-box-text">«unbreakable:340»</span>
 </a>
 </li>
 </ul>
 </nav>
-<div class="content-box-item no-hover last-updated-item">
-<div class="last-updated">
-<p class="VPLastUpdated">Last updated: <time datetime="2023-11-14T22:13:20.000Z">
-</time>
-</p>
-</div>
-</div>
-<div class="content-box-item no-hover">
 <div class="VPLlmsPageActions">
 <button class="trigger" type="button" aria-haspopup="menu" aria-expanded="false">
 <svg aria-hidden="true" class="trigger-icon" viewBox="0 0 16 16" fill="currentColor">
 <path d="M2.75 1h6.19c.2 0 .39.08.53.22l3.31 3.31c.14.14.22.33.22.53v8.19a1.75 1.75 0 0 1-1.75 1.75h-8.5A1.75 1.75 0 0 1 1 13.25v-10.5C1 1.78 1.78 1 2.75 1Zm0 1.5a.25.25 0 0 0-.25.25v10.5c0 .14.11.25.25.25h8.5c.14 0 .25-.11.25-.25V5.56L8.44 2.5H2.75Zm3 3.75a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1-.75-.75Zm0 3a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H6.5a.75.75 0 0 1-.75-.75Zm0 3a.75.75 0 0 1 .75-.75h2.25a.75.75 0 0 1 0 1.5H6.5a.75.75 0 0 1-.75-.75Z">
 </path>
 </svg>
-<span class="trigger-label">Markdown</span>
+<span class="trigger-label" aria-live="polite">Markdown</span>
 <svg aria-hidden="true" class="trigger-caret" viewBox="0 0 16 16" fill="currentColor">
 <path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z">
 </path>
@@ -43,51 +37,40 @@ exports[`overflow snapshots > VPDoc markup with oversized text > VPDoc 1`] = `
 <!--v-if-->
 </transition-stub>
 </div>
-</div>
-<div class="content-box-item no-hover">
-<a class="VPLink link vp-external-link-icon no-icon edit-link-button" href="https://example.com/edit/guide/introduction.md" target="_blank" rel="noreferrer">
-<svg role="img" class="content-box-icon box-m-0" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-<path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.253.253 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z">
+<a class="VPLink link vp-external-link-icon no-icon edit-link-button" href="https://example.com/edit/guide/introduction.md" target="_blank" rel="noreferrer" aria-label="Edit" title="Edit">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="content-box-icon" aria-hidden="true">
+<path d="M17.263 2.177a1.75 1.75 0 0 1 2.474 0l2.586 2.586a1.75 1.75 0 0 1 0 2.474L19.53 10.03l-.012.013L8.69 20.378a1.753 1.753 0 0 1-.699.409l-5.523 1.68a.748.748 0 0 1-.747-.188.748.748 0 0 1-.188-.747l1.673-5.5a1.75 1.75 0 0 1 .466-.756L14.476 4.963ZM4.708 16.361a.26.26 0 0 0-.067.108l-1.264 4.154 4.177-1.271a.253.253 0 0 0 .1-.059l10.273-9.806-2.94-2.939-10.279 9.813ZM19 8.44l2.263-2.262a.25.25 0 0 0 0-.354l-2.586-2.586a.25.25 0 0 0-.354 0L16.061 5.5Z">
 </path>
 </svg>
-<span class="edit-link-text">Edit</span>
 </a>
-</div>
 </div>"
 `;
 
 exports[`overflow snapshots > VPDoc overflow stylesheet > VPDoc 1`] = `
 [
-  "@media (min-width: 768px) .VPDoc:not(.has-sidebar) .container { max-width: 1012px }",
-  "@media (min-width: 768px) .VPDoc:not(.has-sidebar) .content { max-width: var(--vp-doc-content-max-width) }",
-  "@media (min-width: 1440px) .VPDoc:not(.has-sidebar) .container { max-width: 1104px }",
-  ".aside { flex: 0 0 var(--vp-doc-aside-width); max-width: var(--vp-doc-aside-width) }",
-  ".aside-container { overflow-x: hidden }",
-  ".content { max-width: none; min-width: 0 }",
-  ".main { overflow: visible }",
-  ".content-file { max-width: 100%; min-width: 0; overflow: hidden }",
-  ".last-updated { white-space: nowrap }",
-  "@media (max-width: 639px) .last-updated-item { flex: 1 1 100% }",
-  "@media (max-width: 639px) .last-updated { white-space: normal }",
-  ".content-ul { max-width: 100%; min-width: 0; overflow: hidden; white-space: nowrap }",
-  ".content-box { max-width: 100%; min-width: 0 }",
+  ".aside { flex: 0 0 var(--vp-doc-aside-width); overflow: auto }",
+  ".content { max-width: var(--vp-doc-content-max-width); min-width: 0 }",
+  ".content-container { max-width: var(--vp-doc-content-max-width) }",
+  ".content-top > .VPLlmsPageActions { max-width: 60% }",
+  ".content-file { flex: 1 1 0; min-width: 0; overflow: hidden }",
+  ".content-ul, .content-box { max-width: 100%; min-width: 0; overflow: hidden }",
   ".content-box-item { min-width: 0 }",
   ".content-file .content-box-item { max-width: 100%; overflow: hidden }",
-  ".content-box-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }",
+  ".content-box-text, .section { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }",
   ".content-box-icon { flex: 0 0 auto }",
-  ".content-container { max-width: var(--vp-doc-content-max-width) }",
-  ".VPDoc .content-container { max-width: var(--vp-doc-content-max-width) }",
+  "@media (min-width: 768px) .section { max-width: 40% }",
 ]
 `;
 
 exports[`overflow snapshots > VPDocFooter markup with oversized text > VPDocFooter 1`] = `
 "<footer class="VPDocFooter">
-<nav class="prev-next has-prev has-next">
+<p class="VPLastUpdated">Last updated: <time datetime="2023-11-14T22:13:20.000Z">
+</time>
+</p>
+<nav aria-label="Page navigation" class="prev-next has-prev has-next">
 <div class="pager">
 <a class="VPLink link pager-link prev" href="/guide/introduction.html">
-<span class="desc-row">
 <span class="desc">Previous page</span>
-</span>
 <span class="title-row">
 <svg aria-hidden="true" class="pager-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
 <path d="M7.78 12.78a.75.75 0 0 1-1.06 0L2.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 1 1 1.06 1.06L4.81 7.25H13.5a.75.75 0 0 1 0 1.5H4.81l2.97 2.97a.75.75 0 0 1 0 1.06Z">
@@ -99,9 +82,7 @@ exports[`overflow snapshots > VPDocFooter markup with oversized text > VPDocFoot
 </div>
 <div class="pager">
 <a class="VPLink link pager-link next" href="/guide/configuration.html">
-<span class="desc-row">
 <span class="desc">Next page</span>
-</span>
 <span class="title-row">
 <span class="title">Configuration</span>
 <svg aria-hidden="true" class="pager-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
@@ -117,33 +98,31 @@ exports[`overflow snapshots > VPDocFooter markup with oversized text > VPDocFoot
 
 exports[`overflow snapshots > VPDocFooter overflow stylesheet > VPDocFooter 1`] = `
 [
-  ".pager { flex: 1 1 0 }",
-  ".pager-link { flex: 1 1 auto; min-width: 0 }",
-  "@media (min-width: 768px) .prev-next.has-next:not(.has-prev) .pager { max-width: calc(50% - 12px) }",
-  ".desc-row, .title-row { min-width: 0 }",
+  ".pager { min-width: 0 }",
+  ".pager-link { max-width: 100%; min-width: 0; overflow-wrap: anywhere }",
   ".pager-icon { flex: 0 0 auto }",
-  ".title { min-width: 0; overflow-wrap: break-word }",
+  "@media (min-width: 768px) .pager { flex: 1 1 0 }",
 ]
 `;
 
 exports[`overflow snapshots > VPDocOutlineItem markup with oversized text > VPDocOutlineItem 1`] = `
 "<ul class="VPDocOutlineItem root">
 <li>
-<a href="#one" class="vp-outline-li">
 <div class="vp-outline-item">
-<div class="outline-link">«unbreakable:340»</div>
+<a href="#one" class="vp-outline-li">
+<span class="outline-link">«unbreakable:340»</span>
+</a>
 <!--v-if-->
 </div>
-</a>
 <!--v-if-->
 </li>
 <li>
-<a href="#two" class="vp-outline-li">
 <div class="vp-outline-item">
-<div class="outline-link">«longSentence:1990»</div>
+<a href="#two" class="vp-outline-li">
+<span class="outline-link">«longSentence:1990»</span>
+</a>
 <!--v-if-->
 </div>
-</a>
 <!--v-if-->
 </li>
 </ul>"
@@ -287,18 +266,14 @@ exports[`overflow snapshots > VPMenuGroup markup with oversized text > VPMenuGro
 
 exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSidebarItem 1`] = `
 "<section class="VPSidebarItem level-0 has-active">
-<div class="item" role="button" tabindex="0">
-<div class="indicator">
-</div>
+<div class="item">
 <h2 class="text">«longSentence:1990»</h2>
 <!--v-if-->
 </div>
 <div class="items">
 <div class="VPSidebarItem level-1 is-link">
 <div class="item">
-<div class="indicator">
-</div>
-<a class="VPLink link link" href="/guide/introduction.html">
+<a class="VPLink link" href="/guide/introduction.html">
 <p class="text">«unbreakable:340»</p>
 </a>
 <!--v-if-->
@@ -307,9 +282,7 @@ exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSideb
 </div>
 <div class="VPSidebarItem level-1 is-link">
 <div class="item">
-<div class="indicator">
-</div>
-<a class="VPLink link link" href="/guide/getting-started.html">
+<a class="VPLink link" href="/guide/getting-started.html">
 <p class="text">«url:570»</p>
 </a>
 <!--v-if-->
@@ -318,9 +291,7 @@ exports[`overflow snapshots > VPSidebarItem markup with oversized text > VPSideb
 </div>
 <div class="VPSidebarItem level-1 is-link">
 <div class="item">
-<div class="indicator">
-</div>
-<a class="VPLink link link" href="/guide/configuration.html">
+<a class="VPLink link" href="/guide/configuration.html">
 <p class="text">Configuration</p>
 </a>
 <!--v-if-->

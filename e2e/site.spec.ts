@@ -4,23 +4,38 @@ import { expect, gotoHydrated, test } from './fixtures'
 type MarkedWindow = Window & { __e2eMarker?: boolean }
 
 test.describe('home page', () => {
-  test('renders the hero and features and hydrates', async ({ page }) => {
+  test('renders the hero, quickstart and documentation directory', async ({
+    page
+  }) => {
     // gotoHydrated asserts that Vue mounted onto the server-rendered markup.
     await gotoHydrated(page, '/')
 
     await expect(page.locator('.VPHero')).toContainText('VitePress Carbon')
-    await expect(page.locator('.VPHero')).toContainText('Streamlined Theme')
-    await expect(page.locator('.VPFeature').first()).toContainText(
-      'Responsive Design'
+    await expect(page.locator('.VPHero')).toContainText('GitHub-style theme')
+    const directory = page.getByRole('navigation', {
+      name: 'Browse documentation'
+    })
+    await expect(
+      directory.getByRole('link', { name: 'Introduction' })
+    ).toBeVisible()
+    await page.locator('.quickstart label').filter({ hasText: 'pnpm' }).click()
+    await expect(page.locator('.quickstart .vp-code-group')).toContainText(
+      'pnpm add vitepress-carbon'
     )
+    await expect(
+      page.locator('.quickstart .vp-code-group .active')
+    ).toContainText('pnpm add vitepress-carbon')
   })
 
   test('hero action navigates client-side to the guide', async ({ page }) => {
     await gotoHydrated(page, '/')
-    await page.getByRole('link', { name: 'Introduction' }).first().click()
+    await page
+      .locator('.VPHero')
+      .getByRole('link', { name: 'Get started' })
+      .click()
 
-    await expect(page).toHaveURL(/\/guide\/introduction/)
-    await expect(page.locator('.vp-doc h1')).toHaveText(/VitePress Carbon/)
+    await expect(page).toHaveURL(/\/guide\/getting-started/)
+    await expect(page.locator('.vp-doc h1')).toHaveText(/Getting Started/)
   })
 })
 

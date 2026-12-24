@@ -19,30 +19,18 @@ defineProps<{
 </template>
 
 <style scoped>
-.VPMenuGroup {
-  margin: 12px -12px 0;
-  border-top: 1px solid var(--vp-c-border);
-  padding: 12px 12px 0;
-}
-
-.VPMenuGroup:first-child {
-  margin-top: 0;
-  border-top: 0;
-  padding-top: 0;
-}
-
-.VPMenuGroup + .VPMenuGroup {
-  margin-top: 12px;
+.VPMenuGroup:not(:first-child) {
+  margin-top: var(--vp-space-8);
   border-top: 1px solid var(--vp-c-divider);
+  padding-top: var(--vp-space-8);
 }
 
 .title {
-  padding: 0 12px;
-  line-height: 32px;
-  font-size: 14px;
+  padding: var(--vp-space-4) var(--vp-space-8);
+  line-height: var(--vp-space-20);
+  font-size: var(--vp-font-size-xs);
   font-weight: 600;
   color: var(--vp-c-text-2);
-  white-space: nowrap;
-  transition: color 0.25s;
+  overflow-wrap: anywhere;
 }
 </style>

@@ -19,15 +19,15 @@ const { theme, page, frontmatter } = useData()
 
 ### Theme Data
 
-<pre>{{ theme }}</pre>
+<pre tabindex="0">{{ theme }}</pre>
 
 ### Page Data
 
-<pre>{{ page }}</pre>
+<pre tabindex="0">{{ page }}</pre>
 
 ### Page Frontmatter
 
-<pre>{{ frontmatter }}</pre>
+<pre tabindex="0">{{ frontmatter }}</pre>
 ```
 
 <script setup>
@@ -40,15 +40,15 @@ const { site, theme, page, frontmatter } = useData()
 
 ### Theme Data
 
-<pre>{{ theme }}</pre>
+<pre tabindex="0">{{ theme }}</pre>
 
 ### Page Data
 
-<pre>{{ page }}</pre>
+<pre tabindex="0">{{ page }}</pre>
 
 ### Page Frontmatter
 
-<pre>{{ frontmatter }}</pre>
+<pre tabindex="0">{{ frontmatter }}</pre>
 
 ## More
 

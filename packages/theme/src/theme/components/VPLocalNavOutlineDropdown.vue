@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onClickOutside, onKeyStroke } from '@vueuse/core'
+import { onClickOutside } from '@vueuse/core'
 import { onContentUpdated } from 'vitepress'
 import { nextTick, ref } from 'vue'
 import { useData } from '../composables/data'
@@ -16,15 +16,23 @@ const { theme } = useData()
 const open = ref(false)
 const vh = ref(0)
 const main = ref<HTMLDivElement>()
+const trigger = ref<HTMLButtonElement>()
 const items = ref<HTMLDivElement>()
 
 onClickOutside(main, () => {
   open.value = false
 })
 
-onKeyStroke('Escape', () => {
-  open.value = false
-})
+function onEscape() {
+  if (open.value) {
+    open.value = false
+    trigger.value?.focus()
+  }
+}
+
+function onBlur(event: FocusEvent) {
+  if (!main.value?.contains(event.relatedTarget as Node)) open.value = false
+}
 
 onContentUpdated(() => {
   open.value = false
@@ -36,7 +44,7 @@ function toggle() {
 }
 
 function onItemClick(e: Event) {
-  if ((e.target as HTMLElement).classList.contains('outline-link')) {
+  if ((e.target as HTMLElement).closest('a.vp-outline-li')) {
     // disable animation on hash navigation when page jumps
     if (items.value) {
       items.value.style.transition = 'none'
@@ -49,7 +57,13 @@ function onItemClick(e: Event) {
 
 function scrollToTop() {
   open.value = false
-  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth'
+  })
 }
 </script>
 
@@ -58,18 +72,27 @@ function scrollToTop() {
     class="VPLocalNavOutlineDropdown"
     :style="{ '--vp-vh': vh + 'px' }"
     ref="main"
+    @keydown.esc="onEscape"
+    @focusout="onBlur"
   >
-    <button @click="toggle" :class="{ open }" v-if="headers.length > 0">
+    <button
+      type="button"
+      ref="trigger"
+      :aria-expanded="open"
+      @click="toggle"
+      :class="{ open }"
+      v-if="headers.length > 0"
+    >
       {{ resolveTitle(theme) }}
       <VPIconChevronRight class="icon" />
     </button>
-    <button @click="scrollToTop" v-else>
+    <button type="button" @click="scrollToTop" v-else>
       {{ theme.returnToTopLabel || 'Return to top' }}
     </button>
     <Transition name="flyout">
       <div v-if="open" ref="items" class="items" @click="onItemClick">
         <div class="header">
-          <a class="top-link" href="#" @click="scrollToTop">
+          <a class="top-link" href="#" @click.prevent="scrollToTop">
             {{ theme.returnToTopLabel || 'Return to top' }}
           </a>
         </div>
@@ -82,93 +105,80 @@ function scrollToTop() {
 </template>
 
 <style scoped>
-.VPLocalNavOutlineDropdown {
-  padding: 12px 20px 11px;
-}
-
-@media (min-width: 768px) {
-  .VPLocalNavOutlineDropdown {
-    padding: 12px 36px 11px;
-  }
-}
-
 .VPLocalNavOutlineDropdown button {
-  display: block;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vp-space-4);
+  min-height: var(--vp-space-48);
+  font-size: var(--vp-font-size-sm);
+  line-height: var(--vp-space-20);
   font-weight: 500;
-  line-height: 24px;
   color: var(--vp-c-text-2);
-  transition: color 0.5s;
-  position: relative;
+  overflow-wrap: anywhere;
 }
 
-.VPLocalNavOutlineDropdown button:hover {
-  color: var(--vp-c-text-1);
-  transition: color 0.25s;
-}
-
+.VPLocalNavOutlineDropdown button:hover,
 .VPLocalNavOutlineDropdown button.open {
   color: var(--vp-c-text-1);
 }
 
-@media (min-width: 768px) {
-  .VPLocalNavOutlineDropdown button {
-    font-size: 14px;
-  }
-}
-
 .icon {
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: 2px;
-  width: 14px;
-  height: 14px;
+  flex-shrink: 0;
+  width: var(--vp-space-16);
+  height: var(--vp-space-16);
   fill: currentColor;
+  transform: rotate(90deg);
+  transition: transform 0.15s;
 }
 
 .open > .icon {
-  transform: rotate(90deg);
+  transform: rotate(270deg);
 }
 
 .items {
   position: absolute;
-  top: 40px;
-  right: 16px;
-  left: 16px;
-  display: grid;
-  gap: 1px;
+  top: 100%;
+  right: var(--vp-space-16);
+  left: var(--vp-space-16);
   border: 1px solid var(--vp-c-border);
-  border-radius: 8px;
-  background-color: var(--vp-c-gutter);
-  max-height: calc(var(--vp-vh, 100vh) - 86px);
+  border-radius: var(--vp-radius-large);
+  background-color: var(--vp-c-bg-elv);
+  max-height: calc(
+    var(--vp-vh, 100vh) - var(--vp-nav-height) - var(--vp-space-64)
+  );
   overflow: hidden auto;
+  overscroll-behavior: contain;
   box-shadow: var(--vp-shadow-3);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
+  .VPLocalNavOutlineDropdown {
+    position: relative;
+  }
+
   .items {
     right: auto;
-    left: calc(var(--vp-sidebar-width) + 32px);
-    width: 320px;
+    left: 0;
+    width: 20rem;
   }
 }
 
 .header {
-  background-color: var(--vp-c-bg-soft);
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .top-link {
   display: block;
-  padding: 0 16px;
-  line-height: 48px;
-  font-size: 14px;
+  padding: 0 var(--vp-space-16);
+  line-height: var(--vp-space-40);
+  font-size: var(--vp-font-size-sm);
   font-weight: 500;
   color: var(--vp-c-brand-1);
 }
 
 .outline {
-  padding: 8px 0;
-  background-color: var(--vp-c-bg-soft);
+  padding: var(--vp-space-8);
 }
 
 .flyout-enter-active {

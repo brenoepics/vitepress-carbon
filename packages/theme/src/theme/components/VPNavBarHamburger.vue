@@ -26,29 +26,18 @@ defineEmits<(e: 'click') => void>()
 
 <style scoped>
 .VPNavBarHamburger {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
   width: var(--vp-nav-control-height);
   height: var(--vp-nav-control-height);
-  border: 1px solid transparent;
+  border: 1px solid var(--vp-c-border);
   border-radius: var(--vp-nav-control-radius);
-  color: var(--vp-c-nav-text);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  color: var(--vp-c-nav-title);
 }
 
-.VPNavBarHamburger:hover {
+.VPNavBarHamburger:hover,
+.VPNavBarHamburger.active {
   background-color: var(--vp-c-nav-hover-bg);
-  border-color: var(--vp-c-nav-hover-border);
-  color: var(--vp-c-nav-text-hover);
-}
-
-.VPNavBarHamburger:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 1px;
 }
 
 @media (min-width: 768px) {
@@ -58,69 +47,27 @@ defineEmits<(e: 'click') => void>()
 }
 
 .container {
-  position: relative;
-  width: 16px;
-  height: 14px;
-  overflow: hidden;
+  display: grid;
+  gap: var(--vp-space-4);
+  width: var(--vp-space-16);
 }
 
-.VPNavBarHamburger:hover .top {
-  top: 0;
-  left: 0;
-  transform: translateX(4px);
-}
-.VPNavBarHamburger:hover .middle {
-  top: 6px;
-  left: 0;
-  transform: translateX(0);
-}
-.VPNavBarHamburger:hover .bottom {
-  top: 12px;
-  left: 0;
-  transform: translateX(8px);
-}
-
-.VPNavBarHamburger.active .top {
-  top: 6px;
-  transform: translateX(0) rotate(225deg);
-}
-.VPNavBarHamburger.active .middle {
-  top: 6px;
-  transform: translateX(16px);
-}
-.VPNavBarHamburger.active .bottom {
-  top: 6px;
-  transform: translateX(0) rotate(135deg);
-}
-
-.top,
-.middle,
-.bottom {
-  position: absolute;
-  width: 16px;
-  height: 2px;
-  /* Inherit the nav's foreground — --vp-c-text-1 is near-black in light mode
-     and the nav bar is dark in both schemes. */
+.container > span {
+  height: var(--vp-space-2);
   background-color: currentColor;
-  transition:
-    top 0.25s,
-    background-color 0.5s,
-    transform 0.25s;
+  border-radius: var(--vp-radius-small);
+  transition: transform 0.15s;
 }
 
-.top {
-  top: 0;
-  left: 0;
-  transform: translateX(0);
+.active .top {
+  transform: translateY(var(--vp-space-6)) rotate(45deg);
 }
-.middle {
-  top: 6px;
-  left: 0;
-  transform: translateX(8px);
+
+.active .middle {
+  transform: scaleX(0);
 }
-.bottom {
-  top: 12px;
-  left: 0;
-  transform: translateX(4px);
+
+.active .bottom {
+  transform: translateY(calc(-1 * var(--vp-space-6))) rotate(-45deg);
 }
 </style>

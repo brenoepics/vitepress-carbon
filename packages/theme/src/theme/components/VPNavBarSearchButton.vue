@@ -5,8 +5,8 @@ import type { ButtonTranslations } from '../../vp-node'
 // Button-Translations
 const defaultTranslations: { button: ButtonTranslations } = {
   button: {
-    buttonText: 'Search...',
-    buttonAriaLabel: 'Search'
+    buttonText: 'Search docs',
+    buttonAriaLabel: 'Search docs'
   }
 }
 
@@ -17,12 +17,14 @@ const translate = createSearchTranslate(defaultTranslations)
   <button
     type="button"
     class="DocSearch DocSearch-Button"
+    aria-keyshortcuts="/ Control+k Meta+k"
+    aria-haspopup="dialog"
     :aria-label="translate('button.buttonAriaLabel')"
   >
     <span class="DocSearch-Button-Container">
       <svg
         class="DocSearch-Search-Icon"
-        aria-label="search icon"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 16 16"
         width="16"
@@ -36,10 +38,7 @@ const translate = createSearchTranslate(defaultTranslations)
         translate('button.buttonText')
       }}</span>
     </span>
-    <span class="DocSearch-Button-Keys">
-      <kbd class="DocSearch-Button-Key"></kbd>
-      <kbd class="DocSearch-Button-Key">K</kbd>
-    </span>
+    <kbd class="shortcut" aria-hidden="true">/</kbd>
   </button>
 </template>
 
@@ -95,7 +94,7 @@ const translate = createSearchTranslate(defaultTranslations)
   border-radius: var(--vp-nav-control-radius);
   background: transparent;
   /* Otherwise this inherits docsearch's own 16px / purple defaults. */
-  font-size: 14px;
+  font-size: var(--vp-font-size-sm);
   font-weight: 400;
   color: var(--vp-c-nav-text);
   transition: 80ms cubic-bezier(0.33, 1, 0.68, 1);
@@ -125,13 +124,7 @@ const translate = createSearchTranslate(defaultTranslations)
     width: 100%;
     max-width: 100%;
     height: var(--vp-nav-control-height);
-    padding: 0 8px;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1279px) {
-  .DocSearch-Button .DocSearch-Button-Keys {
-    display: none;
+    padding: 0 var(--vp-space-8);
   }
 }
 
@@ -139,10 +132,12 @@ const translate = createSearchTranslate(defaultTranslations)
   display: flex;
   align-items: center;
   flex: 1;
+  min-width: 0;
+  justify-content: center;
 }
 
 .DocSearch-Button .DocSearch-Search-Icon {
-  position: relative;
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
   color: var(--vp-c-nav-title);
@@ -152,9 +147,11 @@ const translate = createSearchTranslate(defaultTranslations)
 }
 
 @media (min-width: 768px) {
+  .DocSearch-Button .DocSearch-Button-Container {
+    justify-content: flex-start;
+  }
   .DocSearch-Button .DocSearch-Search-Icon {
-    top: 0;
-    margin-right: 8px;
+    margin-inline-end: var(--vp-space-8);
     width: 16px;
     height: 16px;
     color: var(--vp-c-nav-text);
@@ -163,8 +160,11 @@ const translate = createSearchTranslate(defaultTranslations)
 
 .DocSearch-Button .DocSearch-Button-Placeholder {
   display: none;
-  padding: 0 16px 0 0;
-  font-size: 14px;
+  padding-inline-end: var(--vp-space-8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--vp-font-size-sm);
   font-weight: 400;
   color: var(--vp-c-nav-text);
   transition: 80ms cubic-bezier(0.33, 1, 0.68, 1);
@@ -177,6 +177,25 @@ const translate = createSearchTranslate(defaultTranslations)
   }
 }
 
+.DocSearch-Button .shortcut {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .DocSearch-Button .shortcut {
+    display: grid;
+    place-items: center;
+    width: var(--vp-space-16);
+    height: var(--vp-space-20);
+    border: 1px solid var(--vp-c-border);
+    border-radius: var(--vp-radius-small);
+    line-height: 1;
+    font-size: var(--vp-font-size-xs);
+    font-family: var(--vp-font-family-base);
+  }
+}
+
+/* Algolia replaces the trigger after its lazy load. */
 .DocSearch-Button .DocSearch-Button-Keys {
   /*rtl:ignore*/
   direction: ltr;

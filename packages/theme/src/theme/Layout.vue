@@ -64,7 +64,7 @@ provide('hero-image-slot-exists', heroImageSlotExists)
     </VPNav>
     <VPLocalNav :open="isSidebarOpen" @open-menu="openSidebar" />
 
-    <VPSidebar :open="isSidebarOpen">
+    <VPSidebar :open="isSidebarOpen" @close="closeSidebar">
       <template #sidebar-nav-before
         ><slot name="sidebar-nav-before"
       /></template>

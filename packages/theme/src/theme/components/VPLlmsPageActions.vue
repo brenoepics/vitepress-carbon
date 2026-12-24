@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { onClickOutside, onKeyStroke } from '@vueuse/core'
-import { useRoute, withBase } from 'vitepress'
-import { computed, ref, watch } from 'vue'
+import { onClickOutside } from '@vueuse/core'
+import { withBase } from 'vitepress'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useData } from '../composables/data'
 
-const { theme } = useData()
-const route = useRoute()
+const { theme, page } = useData()
 
 const container = ref<HTMLElement>()
+const trigger = ref<HTMLButtonElement>()
 const open = ref(false)
 const feedback = ref('')
 const hasCheckedSiteWideFiles = ref(false)
@@ -19,30 +19,17 @@ onClickOutside(container, () => {
   open.value = false
 })
 
-onKeyStroke('Escape', () => {
-  open.value = false
-})
+onUnmounted(() => clearTimeout(feedbackTimeout))
 
 const llms = computed(() => theme.value.llms)
 const isEnabled = computed(() => llms.value?.pageActions !== false)
 const hasSiteWideLinks = computed(() => llms.value?.siteWideLinks !== false)
 
-const normalizedPath = computed(() => {
-  const cleanPath = route.path
-    .split('#')[0]
-    .split('?')[0]
-    .replace(/\.html$/, '')
-
-  if (cleanPath === '/' || cleanPath === '') {
-    return 'index'
-  }
-
-  if (cleanPath.endsWith('/')) {
-    return `${cleanPath.slice(1)}index`
-  }
-
-  return cleanPath.replace(/^\//, '')
-})
+// VitePress's relativePath excludes the site's base. The llms plugin
+// writes nested index pages as section.md, not section/index.md.
+const normalizedPath = computed(() =>
+  page.value.relativePath.replace(/\.md$/, '').replace(/\/index$/, '')
+)
 
 const markdownPath = computed(() => {
   const pattern = llms.value?.pagePattern || '/:path.md'
@@ -64,19 +51,9 @@ const showSiteWideSection = computed(
   () => showLlmsTxtLink.value || showLlmsFullTxtLink.value
 )
 
-const downloadName = computed(() => {
-  const segments = normalizedPath.value.split('/').filter(Boolean)
-
-  if (segments.length === 0) {
-    return 'index.md'
-  }
-
-  const last = segments[segments.length - 1]
-  const fallback = segments[segments.length - 2]
-  const name = last === 'index' && fallback ? fallback : last
-
-  return `${name || 'page'}.md`
-})
+const downloadName = computed(
+  () => `${normalizedPath.value.split('/').pop() || 'page'}.md`
+)
 
 const triggerLabel = computed(
   () => feedback.value || llms.value?.actionLabel || 'Markdown'
@@ -103,8 +80,29 @@ function setFeedback(label: string) {
   }, 1800)
 }
 
-function toggleMenu() {
-  open.value = !open.value
+function closeMenu() {
+  open.value = false
+  trigger.value?.focus({ preventScroll: true })
+}
+
+function menuItems() {
+  return Array.from(
+    container.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+  )
+}
+
+async function openMenu(last = false) {
+  open.value = true
+  await nextTick()
+  menuItems()
+    .at(last ? -1 : 0)
+    ?.focus()
+}
+
+function move(delta: number) {
+  const items = menuItems()
+  const current = items.findIndex((item) => item === document.activeElement)
+  items.at((current + delta) % items.length)?.focus()
 }
 
 async function fileExists(url: string) {
@@ -131,6 +129,11 @@ async function checkSiteWideFiles() {
   hasLlmsFullTxt.value = llmsFullTxtExists
 }
 
+watch(markdownUrl, () => {
+  open.value = false
+  feedback.value = ''
+})
+
 watch(open, (isOpen) => {
   if (isOpen) {
     void checkSiteWideFiles()
@@ -145,12 +148,16 @@ function fallbackCopy(text: string) {
   textarea.style.left = '-9999px'
   document.body.append(textarea)
   textarea.select()
-  document.execCommand('copy')
-  textarea.remove()
+  try {
+    if (!document.execCommand('copy')) throw new Error('Copy failed')
+  } finally {
+    textarea.remove()
+    trigger.value?.focus({ preventScroll: true })
+  }
 }
 
 async function copyMarkdown() {
-  open.value = false
+  closeMenu()
 
   try {
     const response = await fetch(markdownUrl.value)
@@ -172,25 +179,19 @@ async function copyMarkdown() {
     setFeedback('Unavailable')
   }
 }
-
-function downloadMarkdown() {
-  open.value = false
-
-  const link = document.createElement('a')
-  link.href = markdownUrl.value
-  link.download = downloadName.value
-  link.click()
-}
 </script>
 
 <template>
   <div v-if="isEnabled" ref="container" class="VPLlmsPageActions">
     <button
+      ref="trigger"
       class="trigger"
       type="button"
       aria-haspopup="menu"
       :aria-expanded="open"
-      @click="toggleMenu"
+      @click="open ? closeMenu() : openMenu()"
+      @keydown.down.prevent="openMenu()"
+      @keydown.up.prevent="openMenu(true)"
     >
       <svg
         aria-hidden="true"
@@ -202,7 +203,7 @@ function downloadMarkdown() {
           d="M2.75 1h6.19c.2 0 .39.08.53.22l3.31 3.31c.14.14.22.33.22.53v8.19a1.75 1.75 0 0 1-1.75 1.75h-8.5A1.75 1.75 0 0 1 1 13.25v-10.5C1 1.78 1.78 1 2.75 1Zm0 1.5a.25.25 0 0 0-.25.25v10.5c0 .14.11.25.25.25h8.5c.14 0 .25-.11.25-.25V5.56L8.44 2.5H2.75Zm3 3.75a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1-.75-.75Zm0 3a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H6.5a.75.75 0 0 1-.75-.75Zm0 3a.75.75 0 0 1 .75-.75h2.25a.75.75 0 0 1 0 1.5H6.5a.75.75 0 0 1-.75-.75Z"
         />
       </svg>
-      <span class="trigger-label">{{ triggerLabel }}</span>
+      <span class="trigger-label" aria-live="polite">{{ triggerLabel }}</span>
       <svg
         aria-hidden="true"
         class="trigger-caret"
@@ -216,11 +217,23 @@ function downloadMarkdown() {
     </button>
 
     <Transition name="menu">
-      <div v-if="open" class="menu" role="menu">
+      <div
+        v-if="open"
+        class="menu"
+        role="menu"
+        :aria-label="triggerLabel"
+        @keydown.down.prevent="move(1)"
+        @keydown.up.prevent="move(-1)"
+        @keydown.home.prevent="openMenu()"
+        @keydown.end.prevent="openMenu(true)"
+        @keydown.esc.prevent.stop="closeMenu"
+        @keydown.tab="closeMenu"
+      >
         <button
           class="menu-item"
           type="button"
           role="menuitem"
+          tabindex="-1"
           @click="copyMarkdown"
         >
           <svg
@@ -239,11 +252,13 @@ function downloadMarkdown() {
           <span>{{ copyLabel }}</span>
         </button>
 
-        <button
+        <a
           class="menu-item"
-          type="button"
+          :href="markdownUrl"
+          :download="downloadName"
           role="menuitem"
-          @click="downloadMarkdown"
+          tabindex="-1"
+          @click="closeMenu"
         >
           <svg
             aria-hidden="true"
@@ -259,7 +274,7 @@ function downloadMarkdown() {
             />
           </svg>
           <span>{{ downloadLabel }}</span>
-        </button>
+        </a>
 
         <div
           v-if="showSiteWideSection"
@@ -272,6 +287,7 @@ function downloadMarkdown() {
           class="menu-item"
           :href="llmsTxtUrl"
           role="menuitem"
+          tabindex="-1"
           @click="open = false"
         >
           <svg
@@ -292,6 +308,7 @@ function downloadMarkdown() {
           class="menu-item"
           :href="llmsFullTxtUrl"
           role="menuitem"
+          tabindex="-1"
           @click="open = false"
         >
           <svg
@@ -314,100 +331,105 @@ function downloadMarkdown() {
 <style scoped>
 .VPLlmsPageActions {
   position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .trigger {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 6px;
-  padding: 6px 10px;
-  min-height: 32px;
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-size: 13px;
+  min-width: 0;
+  gap: var(--vp-space-8);
+  border: 1px solid var(--vp-button-alt-border);
+  border-radius: var(--vp-radius-default);
+  padding: 0 var(--vp-space-12);
+  min-height: var(--vp-nav-control-height);
+  background-color: var(--vp-button-alt-bg);
+  color: var(--vp-button-alt-text);
+  font-size: var(--vp-font-size-sm);
   font-weight: 500;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    color 0.2s;
+  transition: background-color 0.15s;
 }
 
-.trigger:hover {
-  border-color: var(--vp-c-brand-1);
-  background-color: var(--color-action-list-item-default-hover-bg);
+.trigger-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background-color: var(--vp-button-alt-hover-bg);
 }
 
 .trigger-icon,
 .trigger-caret,
 .menu-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--vp-space-16);
+  height: var(--vp-space-16);
   color: var(--vp-c-text-2);
   flex: 0 0 auto;
 }
 
-.trigger:hover .trigger-icon,
-.trigger:hover .trigger-caret {
-  color: var(--vp-c-brand-1);
+@media (max-width: 767px) {
+  .trigger {
+    padding-inline: var(--vp-space-8);
+  }
+
+  .trigger-icon {
+    display: none;
+  }
 }
 
 .menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + var(--vp-space-4));
   right: 0;
-  z-index: 30;
+  z-index: var(--vp-z-index-footer);
   display: grid;
-  gap: 4px;
   border: 1px solid var(--vp-c-border);
-  border-radius: 8px;
-  padding: 6px;
-  min-width: 220px;
-  background-color: var(--vp-c-bg);
+  border-radius: var(--vp-radius-large);
+  padding: var(--vp-space-8);
+  width: max-content;
+  max-width: min(var(--vp-doc-aside-width), calc(100vw - var(--vp-space-32)));
+  max-height: 50vh;
+  overflow-y: auto;
+  background-color: var(--vp-c-bg-elv);
   box-shadow: var(--vp-shadow-3);
 }
 
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  border-radius: 6px;
-  padding: 8px 10px;
-  width: 100%;
+  gap: var(--vp-space-8);
+  border-radius: var(--vp-radius-default);
+  padding: var(--vp-space-6) var(--vp-space-8);
   color: var(--vp-c-text-1);
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-  text-decoration: none;
+  font-size: var(--vp-font-size-sm);
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 
-.menu-item:hover {
+.menu-item:hover,
+.menu-item:focus-visible {
   background-color: var(--color-action-list-item-default-hover-bg);
-  color: var(--vp-c-brand-1);
-}
-
-.menu-item:hover .menu-icon {
-  color: var(--vp-c-brand-1);
 }
 
 .menu-divider {
-  margin: 2px 4px;
+  margin-block: var(--vp-space-8);
   height: 1px;
-  background-color: var(--vp-c-border);
+  background-color: var(--vp-c-divider);
 }
 
 .menu-enter-active,
 .menu-leave-active {
-  transition: all 0.16s ease;
+  transition: opacity 0.15s;
 }
 
 .menu-enter-from,
 .menu-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
 }
 </style>

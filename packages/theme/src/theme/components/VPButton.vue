@@ -45,7 +45,10 @@ const component = computed(() => {
   border: 1px solid transparent;
   text-align: center;
   font-weight: 600;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: var(--vp-radius-default);
+  line-height: 1.5;
   transition:
     color 0.25s,
     border-color 0.25s,
@@ -60,17 +63,13 @@ const component = computed(() => {
 }
 
 .VPButton.medium {
-  border-radius: 20px;
-  padding: 0 20px;
-  line-height: 38px;
-  font-size: 14px;
+  padding: var(--vp-space-6) var(--vp-space-16);
+  font-size: var(--vp-font-size-sm);
 }
 
 .VPButton.big {
-  border-radius: 24px;
-  padding: 0 24px;
-  line-height: 46px;
-  font-size: 16px;
+  padding: var(--vp-space-8) var(--vp-space-20);
+  font-size: var(--vp-font-size-md);
 }
 
 .VPButton.brand {

@@ -50,23 +50,22 @@ describe('theme and demo integration rendering', () => {
   test('renders the demo home page with theme chrome and custom content', async () => {
     const html = await readBuiltFile('index.html')
 
-    expect(html).toContain('<div id="app"><div class="Layout"')
+    expect(html).toContain('<div id="app"><div class="Layout docs-home"')
     expect(html).toContain('Create Repository')
-    expect(html).toContain('Streamlined Theme')
-    expect(html).toContain('Responsive Design')
-    expect(html).toContain('DocSearch-Button-Placeholder">Search...')
+    expect(html).toContain('GitHub-style theme')
+    expect(html).toContain('Browse documentation')
+    expect(html).toContain('DocSearch-Button-Placeholder">Search docs')
     expect(html).toContain('Mona-Sans')
   })
 
   test('renders guide pages with markdown content, sidebar, and outline', async () => {
     const html = await readBuiltFile('guide', 'introduction.html')
 
-    expect(html).toContain(
-      'VitePress Carbon is a sleek and minimalistic theme for VitePress'
-    )
+    expect(html).toContain('Carbon is a VitePress theme for teams')
     expect(html).toContain('VPDocAside')
     expect(html).toContain('On this page')
+    expect(html).toContain('href="#installation" class="vp-outline-li')
     expect(html).toContain('Getting Started')
-    expect(html).toContain('Create Repository')
+    expect(html).toContain('create a repository from the Carbon template')
   })
 })

@@ -19,7 +19,7 @@ const { site } = useData()
   display: none;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 960px) {
   .VPNavBarAppearance {
     display: flex;
     align-items: center;

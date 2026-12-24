@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vitepress'
 
 export function useNav() {
@@ -26,8 +26,10 @@ export function useNav() {
    * Close screen when the user resizes the window wider than tablet size.
    */
   function closeScreenOnTabletWindow() {
-    if (window.outerWidth >= 768) closeScreen()
+    if (window.innerWidth >= 768) closeScreen()
   }
+
+  onUnmounted(closeScreen)
 
   const route = useRoute()
   watch(() => route.path, closeScreen)

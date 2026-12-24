@@ -1,28 +1,29 @@
 <script setup lang="ts">
 import { useScrollLock } from '@vueuse/core'
 import { inBrowser } from 'vitepress'
-import { ref } from 'vue'
+import { watch } from 'vue'
 import VPNavScreenAppearance from './VPNavScreenAppearance.vue'
 import VPNavScreenMenu from './VPNavScreenMenu.vue'
 import VPNavScreenSocialLinks from './VPNavScreenSocialLinks.vue'
 import VPNavScreenTranslations from './VPNavScreenTranslations.vue'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
 }>()
 
-// @ts-expect-error - Variable kept for compatibility/future
-const _screen = ref<HTMLElement | null>(null)
 const isLocked = useScrollLock(inBrowser ? document.body : null)
+watch(
+  () => props.open,
+  (open) => {
+    isLocked.value = open
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
-  <transition
-    name="fade"
-    @enter="isLocked = true"
-    @after-leave="isLocked = false"
-  >
-    <div v-if="open" class="VPNavScreen" ref="screen" id="VPNavScreen">
+  <transition name="fade">
+    <div v-if="open" class="VPNavScreen" id="VPNavScreen">
       <div class="container">
         <slot name="nav-screen-content-before" />
         <VPNavScreenMenu class="menu" />
@@ -38,13 +39,13 @@ const isLocked = useScrollLock(inBrowser ? document.body : null)
 <style scoped>
 .VPNavScreen {
   position: fixed;
-  top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 1px);
+  top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px));
   /*rtl:ignore*/
   right: 0;
   bottom: 0;
   /*rtl:ignore*/
   left: 0;
-  padding: 0 32px;
+  padding-inline: var(--vp-space-16);
   width: 100%;
   background-color: var(--vp-nav-screen-bg-color);
   overflow-y: auto;
@@ -82,8 +83,8 @@ const isLocked = useScrollLock(inBrowser ? document.body : null)
 
 .container {
   margin: 0 auto;
-  padding: 24px 0 96px;
-  max-width: 288px;
+  padding-block: var(--vp-space-8) var(--vp-space-48);
+  max-width: 30rem;
 }
 
 .menu + .translations,
