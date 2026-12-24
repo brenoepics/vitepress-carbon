@@ -5,6 +5,8 @@ import Layout from '../../packages/theme/src/theme/Layout.vue'
 import VPDocFooter from '../../packages/theme/src/theme/components/VPDocFooter.vue'
 import VPFeatures from '../../packages/theme/src/theme/components/VPFeatures.vue'
 import VPHero from '../../packages/theme/src/theme/components/VPHero.vue'
+import VPHighlight from '../../packages/theme/src/theme/components/VPHighlight.vue'
+import VPHomeHero from '../../packages/theme/src/theme/components/VPHomeHero.vue'
 import VPLocalNav from '../../packages/theme/src/theme/components/VPLocalNav.vue'
 import { isSidebarLinkActive } from '../../packages/theme/src/theme/support/sidebar.js'
 import { harnessState } from '../../shared/vitepress-harness/context.js'
@@ -20,6 +22,62 @@ describe('home content', () => {
     })
     expect(wrapper.get('h1').text()).toBe('Read the guide')
     expect(wrapper.get('.image img').attributes('alt')).toBe('Site emblem')
+    wrapper.unmount()
+  })
+
+  test('the hero highlight follows frontmatter and resolves both logo variants under the site base', async () => {
+    const hero = { name: 'Handbook' }
+    const wrapper = mountWithContext(VPHomeHero, {
+      context: { site: { base: '/handbook/' }, frontmatter: { hero } }
+    })
+    expect(wrapper.find('.git-highlight').exists()).toBe(false)
+    expect(wrapper.classes()).not.toContain('has-highlight')
+    harnessState.value.frontmatter.hero = {
+      ...hero,
+      icon: {
+        light: '/day.svg',
+        dark: '/night.svg',
+        alt: 'Logo',
+        wrap: true,
+        width: '20'
+      }
+    }
+    await nextTick()
+    expect(wrapper.classes()).toContain('has-highlight')
+    const logo = wrapper.get('.git-highlight .icon .icon')
+    expect(logo.get('img.dark').attributes()).toMatchObject({
+      src: '/handbook/night.svg',
+      alt: 'Logo',
+      width: '20',
+      height: '24'
+    })
+    expect(logo.get('img.light').attributes('src')).toBe('/handbook/day.svg')
+    wrapper.unmount()
+  })
+
+  test('the standalone highlight renders a code icon and updates custom colors without mutating the stops', async () => {
+    const colors = ['transparent', 'currentColor']
+    const wrapper = mountWithContext(VPHighlight, {
+      props: { stringHighlightColors: colors }
+    })
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.find('.glowing-active').exists()).toBe(false)
+    const line = () =>
+      (wrapper.element as HTMLElement).style.getPropertyValue(
+        '--vp-highlight-line'
+      )
+    expect(line()).toBe('linear-gradient(transparent, currentColor)')
+    expect(colors).toEqual(['transparent', 'currentColor'])
+    await wrapper.setProps({
+      stringHighlightColors: ['currentColor'],
+      glowingActive: true,
+      icon: '<svg aria-hidden="true"></svg>'
+    })
+    expect(line()).toBe('currentColor')
+    expect(wrapper.find('.glowing-active .markup svg').exists()).toBe(true)
+    await wrapper.setProps({ stringHighlightColors: [] })
+    expect(line()).toBe('none')
     wrapper.unmount()
   })
 

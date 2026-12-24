@@ -659,7 +659,7 @@
   --vp-home-card-icon-bg: var(--vp-c-green-soft);
   --vp-home-card-icon-color: var(--vp-c-green-1);
   --vp-home-hero-overlay: none;
-  --vp-home-hero-glow: transparent;
+  --vp-home-hero-glow: color-mix(in srgb, var(--vp-c-brand-3) 17%, transparent);
 
   /* Contribution-graph tiles behind the footer, mirroring GitHub's five
      activity levels. Level 0 stays transparent — a filled "empty day" tints
@@ -683,7 +683,7 @@
   --vp-home-card-icon-bg: rgba(63, 185, 80, 0.12);
   --vp-home-card-icon-color: var(--vp-c-green-1);
   --vp-home-hero-overlay: none;
-  --vp-home-hero-glow: transparent;
+  --vp-home-hero-glow: color-mix(in srgb, var(--vp-c-brand-3) 30%, transparent);
 
   --vp-c-tile-0: transparent;
   --vp-c-tile-1: #0e4429;

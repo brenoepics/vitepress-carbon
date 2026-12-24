@@ -27,6 +27,35 @@ test.describe('home page', () => {
     ).toContainText('pnpm add vitepress-carbon')
   })
 
+  test('the hero glow responds to hover, keyboard focus and reduced motion', async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await gotoHydrated(page, '/')
+    const hero = page.locator('.VPHero')
+    const logo = hero.locator('.git-highlight img')
+    const halo = hero.locator('.glowing-icon-glow')
+    await expect(logo).toHaveAttribute('alt', '')
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+    await expect(halo).toHaveCSS('pointer-events', 'none')
+    await expect(halo).toHaveCSS('animation-name', 'none')
+    await hero.getByRole('heading').hover()
+    await expect(halo).not.toHaveCSS('animation-name', 'none')
+    await expect(halo).toHaveCSS('animation-iteration-count', '2')
+    await expect(halo).toHaveCSS('filter', 'none')
+    await page.mouse.move(0, 0)
+    await expect(halo).toHaveCSS('animation-name', 'none')
+    await hero.getByRole('link', { name: 'Get started' }).focus()
+    await expect(halo).not.toHaveCSS('animation-name', 'none')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(halo).toHaveCSS('animation-name', 'none')
+    await expect(halo).toBeVisible()
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect(halo).toBeHidden()
+  })
+
   test('hero action navigates client-side to the guide', async ({ page }) => {
     await gotoHydrated(page, '/')
     await page

@@ -1,163 +1,149 @@
 <script setup lang="ts">
-import { type PropType } from 'vue'
+import { computed } from 'vue'
+import type { CarbonTheme } from '../CarbonTheme.js'
 import VPImage from './VPImage.vue'
 import VPIconCode from './icons/VPIconCode.vue'
 
-export type HighlightIcon =
-  | string
-  | {
-      src: string
-      alt?: string
-      width?: string
-      height?: string
-      wrap?: boolean
-    }
-  | {
-      light: string
-      dark: string
-      alt?: string
-      width?: string
-      height?: string
-      wrap?: boolean
-    }
+export type HighlightIcon = CarbonTheme.FeatureIcon
 
-defineProps({
-  glowingActive: {
-    type: Boolean,
-    default: false
-  },
-  glowingIcon: {
-    type: String,
-    default: 'var(--vp-c-brand-3)'
-  },
-  stringHighlightColors: {
-    type: Array<string>,
-    default: () => ['transparent', 'var(--vp-c-brand-1)', 'var(--vp-c-brand-3)']
-  },
-  icon: {
-    type: [String, Object] as PropType<HighlightIcon>,
-    default: VPIconCode
+const props = withDefaults(
+  defineProps<{
+    glowingActive?: boolean
+    glowingIcon?: string
+    stringHighlightColors?: string[]
+    icon?: HighlightIcon
+  }>(),
+  {
+    glowingIcon: 'var(--vp-c-brand-3)',
+    stringHighlightColors: () => [
+      'transparent',
+      'var(--vp-c-brand-1)',
+      'var(--vp-c-brand-3)'
+    ]
   }
+)
+
+const image = computed(() => {
+  if (!props.icon || typeof props.icon === 'string') return null
+  const { wrap, width = 24, height = 24, ...source } = props.icon
+  return { wrap, attrs: { image: source, width, height } }
 })
 
-const reverseColors = (colors: Array<string>) => {
-  return [...colors].reverse()
-}
+// Paint the same gradient on both sides, mirrored around the icon.
+const line = computed(() => {
+  const stops = props.stringHighlightColors
+  return stops.length > 1
+    ? `linear-gradient(${stops.join(', ')})`
+    : (stops[0] ?? 'none')
+})
 </script>
 
 <template>
-  <div class="side-highlight">
-    <div
-      class="string-highlight"
-      :style="{
-        background: `linear-gradient(${stringHighlightColors.join(', ')})`
-      }"
-    />
+  <div class="side-highlight" :style="{ '--vp-highlight-line': line }">
+    <div class="string-highlight" />
     <div class="icon" :class="{ 'glowing-active': glowingActive }">
-      <div v-if="typeof icon === 'object' && icon.wrap" class="icon">
-        <VPImage
-          :image="icon"
-          :alt="icon.alt"
-          :height="icon.height || 24"
-          :width="icon.width || 24"
-        />
+      <VPIconCode v-if="!icon" class="code-icon" />
+      <span v-else-if="typeof icon === 'string'" class="markup" v-html="icon" />
+      <div v-else-if="image?.wrap" class="icon">
+        <VPImage v-bind="image.attrs" />
       </div>
-      <VPImage
-        v-else-if="typeof icon === 'object'"
-        :image="icon"
-        :alt="icon.alt"
-        :height="icon.height || 24"
-        :width="icon.width || 24"
-      />
-      <div v-else-if="icon" class="icon" v-html="icon"></div>
-
+      <VPImage v-else-if="image" v-bind="image.attrs" />
       <span
+        aria-hidden="true"
         class="glowing-icon-glow"
         :style="{ background: glowingIcon }"
-      ></span>
+      />
     </div>
-    <div
-      class="string-highlight"
-      :style="{
-        background: `linear-gradient(${reverseColors(stringHighlightColors).join(', ')})`
-      }"
-    />
+    <div class="string-highlight" />
   </div>
 </template>
 
 <style scoped>
 .side-highlight {
   display: flex;
-  flex: 0 0 24px;
-  width: 24px;
-  height: auto;
+  flex: none;
+  width: var(--vp-space-24);
   flex-direction: column;
-  gap: 8px;
+  gap: var(--vp-space-8);
   align-items: center;
 }
 
-.icon {
-  height: 22px;
-  width: 22px;
-  position: relative;
-
-  svg {
-    fill: currentColor;
-  }
-
-  .glowing-icon-glow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 50%;
-    background: var(--vp-c-brand-3);
-    width: 100%;
-    height: 100%;
-    filter: blur(200px);
-  }
-
-  .glowing-icon-glow:hover,
-  .glowing-active {
-    animation: glowing 2s infinite;
-  }
-}
-
-@keyframes glowing {
-  0% {
-    filter: blur(18px);
-  }
-
-  50% {
-    filter: blur(12px);
-  }
-
-  100% {
-    filter: blur(18px);
-  }
-}
-
 .string-highlight {
-  flex: 1 1 0;
-  min-height: 56px;
-  width: 2px;
-  border-radius: 3px;
-}
-
-.string-highlight:first-child {
-  background: linear-gradient(
-    transparent,
-    var(--vp-c-brand-1),
-    var(--vp-c-brand-3)
-  );
+  flex: 1;
+  min-height: var(--vp-space-32);
+  width: var(--vp-space-2);
+  border-radius: var(--vp-radius-pill);
+  background: var(--vp-highlight-line);
 }
 
 .string-highlight:last-child {
-  background: linear-gradient(
-    var(--vp-c-brand-3),
-    var(--vp-c-brand-1),
+  transform: scaleY(-1);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+
+.markup,
+.code-icon,
+.markup :deep(svg) {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+}
+
+.glowing-icon-glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(-1 * var(--vp-space-20));
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    var(--vp-c-black),
+    color-mix(in srgb, var(--vp-c-black) 35%, transparent) 50%,
     transparent
   );
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glowing-icon-glow {
+    animation-duration: 2.4s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: 2;
+  }
+
+  .glowing-active .glowing-icon-glow {
+    animation-iteration-count: infinite;
+  }
+
+  .glowing-active .glowing-icon-glow,
+  .VPHero:focus-within .glowing-icon-glow {
+    animation-name: glow;
+  }
+
+  @media (hover: hover) {
+    .side-highlight:hover .glowing-icon-glow,
+    .VPHero:hover .glowing-icon-glow {
+      animation-name: glow;
+    }
+  }
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+@media (forced-colors: active) {
+  .glowing-icon-glow {
+    display: none;
+  }
 }
 </style>
