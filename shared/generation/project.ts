@@ -1,0 +1,140 @@
+import { parseJson } from './http.js'
+import type { Repository } from './repository.js'
+
+const pages = [
+  { key: 'overview', title: 'Overview', file: 'index' },
+  { key: 'gettingStarted', title: 'Getting started', file: 'getting-started' },
+  { key: 'reference', title: 'Reference', file: 'reference' }
+] as const
+
+const invalid =
+  'The model returned an incomplete draft. Try again or choose another model.'
+
+// Markdown is executable input to VitePress. Keep titles, files and templates
+// under our control. Render model text literally, including Vue expressions,
+// include directives, HTML, fences, links and code with embedded blank lines.
+function literal(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('{', '&#123;')
+    .replaceAll('}', '&#125;')
+    .replace(/\r\n?|\n/g, '&#10;')
+}
+
+// Keep ordinary prose and code editable as Markdown. Fall back to a literal
+// HTML block for anything that could introduce a directive or escape a fence.
+function paragraph(value: string) {
+  const line = value.trim().replace(/\s+/g, ' ')
+  return /^[\p{L}\p{N}][\p{L}\p{N} @.,_!?:;+=/'"’()–—-]*$/u.test(line)
+    ? line
+    : `<p v-pre>${literal(line)}</p>`
+}
+
+function section(value: unknown) {
+  if (!value || typeof value !== 'object') throw new Error(invalid)
+  const { heading, text, code } = value as Record<string, unknown>
+  if (
+    typeof heading !== 'string' ||
+    !heading.trim() ||
+    heading.length > 120 ||
+    typeof text !== 'string' ||
+    !text.trim() ||
+    text.length > 6000 ||
+    (code != null && (typeof code !== 'string' || code.length > 6000))
+  )
+    throw new Error(invalid)
+
+  const title = heading.replace(/[^\p{L}\p{N}()+-]+/gu, ' ').trim()
+  if (!title) throw new Error(invalid)
+  const parts = [
+    `## ${title}`,
+    ...text
+      .trim()
+      .split(/\r?\n\s*\r?\n/)
+      .map(paragraph)
+  ]
+  if (typeof code === 'string' && code.trim()) {
+    parts.push(
+      /<|```/.test(code)
+        ? `<div class="language-text"><pre v-pre><code>${literal(code)}</code></pre></div>`
+        : ['```text', code, '```'].join('\n')
+    )
+  }
+  return parts.join('\n\n')
+}
+
+export function createProject(
+  repo: Repository,
+  draft: unknown
+): Record<string, string> {
+  if (typeof draft !== 'string' || draft.length > 100_000 || !draft.trim()) {
+    throw new Error(invalid)
+  }
+  const source = draft
+    .trim()
+    .replace(/^```(?:json)?/i, '')
+    .replace(/```$/, '')
+  const content = parseJson<Record<string, unknown>>(source, 'The model')
+  const files: Record<string, string> = {}
+
+  for (const page of pages) {
+    const sections = content?.[page.key]
+    if (!Array.isArray(sections) || !sections.length || sections.length > 6) {
+      throw new Error(invalid)
+    }
+    files[`docs/${page.file}.md`] = [
+      `# ${page.title}`,
+      ...sections.map(section),
+      `[View source on GitHub](${repo.url})\n`
+    ].join('\n\n')
+  }
+
+  const links = pages.map(({ title, file }) => ({
+    text: title,
+    link: file === 'index' ? '/' : `/${file}`
+  }))
+  const config = {
+    title: repo.name,
+    markdown: { linkify: false },
+    themeConfig: {
+      nav: links,
+      sidebar: [{ text: 'Documentation', items: links }],
+      search: { provider: 'local' },
+      socialLinks: [{ icon: 'github', link: repo.url }]
+    }
+  }
+  files['docs/.vitepress/config.mts'] =
+    `import { defineConfig } from 'vitepress'
+import baseConfig from 'vitepress-carbon/config'
+
+const site = ${JSON.stringify(config, null, 2)}
+
+export default defineConfig({ extends: baseConfig, ...site })
+`
+  files['docs/.vitepress/theme/index.ts'] =
+    "export { VPCarbon as default } from 'vitepress-carbon'\n"
+  files['package.json'] =
+    JSON.stringify(
+      {
+        private: true,
+        type: 'module',
+        scripts: {
+          'docs:dev': 'vitepress dev docs',
+          'docs:build': 'vitepress build docs',
+          'docs:preview': 'vitepress preview docs'
+        },
+        devDependencies: {
+          vitepress: '^1.6.4',
+          'vitepress-carbon': '^1.7.0',
+          vue: '^3.5.43'
+        }
+      },
+      null,
+      2
+    ) + '\n'
+  files['.gitignore'] =
+    'node_modules/\ndocs/.vitepress/cache/\ndocs/.vitepress/dist/\n.env*\n'
+  return files
+}
