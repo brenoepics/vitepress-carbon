@@ -1,8 +1,7 @@
 import { defineConfigWithTheme } from 'vitepress'
 import path from 'path'
-import type { ThemeConfig } from 'vitepress-carbon'
-import type { CarbonTheme } from 'vitepress-carbon/dist/theme/CarbonTheme.js'
-import baseConfig from 'vitepress-carbon/dist/theme/config/baseConfig.js'
+import type { CarbonTheme, ThemeConfig } from 'vitepress-carbon'
+import baseConfig from 'vitepress-carbon/config'
 import { searchForWorkspaceRoot } from './theme/utils/SearchRoot.js'
 
 const guideGroupItems = [

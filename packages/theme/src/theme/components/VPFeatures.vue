@@ -6,7 +6,7 @@ import VPFeature from './VPFeature.vue'
 export interface Feature {
   icon?: CarbonTheme.FeatureIcon
   title: string
-  details: string
+  details?: string | string[]
   link?: string
   linkText?: string
   rel?: string

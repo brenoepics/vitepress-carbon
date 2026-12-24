@@ -1,44 +1,23 @@
-import path from 'node:path'
-import * as fs from 'node:fs'
+import { access, readdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
-const componentsDir = 'dist/theme/components/'
-const outputFile = path.join(componentsDir, 'index.js')
-const outputDtsFile = path.join(componentsDir, 'index.d.ts')
+const runtime = 'dist/theme/components'
+const types = 'dist/types/theme/components'
+const files = (await readdir(runtime))
+  .filter((file) => file.endsWith('.vue'))
+  .sort()
 
-fs.readdir(componentsDir, (err, files) => {
-  if (err) {
-    console.error('Error reading components directory:', err)
-    return
-  }
-
-  const vueFiles = files.filter((file) => file.endsWith('.vue'))
-  const exports = vueFiles
-    .map((file) => {
-      const name = path.basename(file, '.vue')
-      return `export { default as ${name} } from './${file}';`
-    })
-    .join('\n')
-
-  const typeExports = vueFiles
-    .map((file) => {
-      const name = path.basename(file, '.vue')
-      return `export const ${name}: typeof import('./${file}').default;`
-    })
-    .join('\n')
-
-  fs.writeFile(outputFile, exports, (err) => {
-    if (err) {
-      console.error('Error writing index.js file:', err)
-    } else {
-      console.log('index.js file generated successfully.')
-    }
-  })
-
-  fs.writeFile(outputDtsFile, typeExports, (err) => {
-    if (err) {
-      console.error('Error writing index.d.ts file:', err)
-    } else {
-      console.log('index.d.ts file generated successfully.')
-    }
-  })
-})
+// Resolve the public types against the declarations alone. Otherwise Vue
+// language tools can recompile the raw SFCs with the consumer's Vite globals.
+await Promise.all(files.map((file) => access(join(types, file + '.d.ts'))))
+const exports = files
+  .map((file) => `export { default as ${file.slice(0, -4)} } from './${file}'`)
+  .join('\n')
+await Promise.all([
+  writeFile(join(runtime, 'index.js'), exports),
+  writeFile(join(types, 'index.d.ts'), exports),
+  writeFile(
+    join(runtime, 'index.d.ts'),
+    "export * from '../../types/theme/components/index.js'\n"
+  )
+])

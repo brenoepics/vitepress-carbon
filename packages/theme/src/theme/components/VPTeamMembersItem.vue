@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import type { CarbonTheme } from '../CarbonTheme.js'
 import VPIconHeart from './icons/VPIconHeart.vue'
 import VPLink from './VPLink.vue'
@@ -18,7 +19,13 @@ withDefaults(defineProps<Props>(), {
   <article class="VPTeamMembersItem" :class="[size]">
     <div class="profile">
       <figure class="avatar">
-        <img class="avatar-img" :src="member.avatar" :alt="member.name" />
+        <img
+          class="avatar-img"
+          :src="withBase(member.avatar)"
+          loading="lazy"
+          decoding="async"
+          :alt="member.name"
+        />
       </figure>
       <div class="data">
         <h1 class="name">
@@ -41,7 +48,7 @@ withDefaults(defineProps<Props>(), {
         </p>
         <p v-if="member.desc" class="desc" v-html="member.desc" />
         <div v-if="member.links" class="links">
-          <VPSocialLinks :links="member.links" />
+          <VPSocialLinks :links="member.links" :me="false" />
         </div>
       </div>
     </div>

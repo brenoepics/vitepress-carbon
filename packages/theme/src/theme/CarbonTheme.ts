@@ -167,6 +167,8 @@ export namespace CarbonTheme {
      */
     langMenuLabel?: string
 
+    skipToContentLabel?: string
+
     search?:
       | { provider: 'local'; options?: LocalSearchOptions }
       | { provider: 'algolia'; options: AlgoliaSearchOptions }
@@ -194,6 +196,9 @@ export namespace CarbonTheme {
      * @default false
      */
     externalLinkIcon?: boolean
+
+    /** Use a red, orange, yellow scale for danger, warning and caution. */
+    gradedContainers?: boolean
 
     /**
      * Customize text of 404 page.
@@ -591,6 +596,7 @@ export namespace CarbonTheme {
   export interface CarbonAdsOptions {
     code: string
     placement: string
+    format?: 'classic' | 'responsive' | 'cover'
   }
 
   // last updated --------------------------------------------------------------
@@ -629,6 +635,7 @@ export namespace CarbonTheme {
      * @default 'Check the address or return to the home page to find the documentation.'
      */
     quote?: string
+    link?: string
 
     /**
      * Optional accessible name for the home link. Defaults to its visible text.

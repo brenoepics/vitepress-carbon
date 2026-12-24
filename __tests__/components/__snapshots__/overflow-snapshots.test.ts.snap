@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`overflow snapshots > VPBadge markup with oversized text > VPBadge 1`] = `"<span class="VPBadge tip">«unbreakable:340»</span>"`;
+exports[`overflow snapshots > VPBadge markup with oversized text > VPBadge 1`] = `"<span class="VPBadge tip" dir="auto">«unbreakable:340»</span>"`;
 
 exports[`overflow snapshots > VPButton markup with oversized text > VPButton 1`] = `"<a class="VPButton medium brand" href="/guide/introduction.html">«unbreakable:340»</a>"`;
 
@@ -130,19 +130,13 @@ exports[`overflow snapshots > VPDocOutlineItem markup with oversized text > VPDo
 
 exports[`overflow snapshots > VPFeature markup with oversized text > VPFeature 1`] = `
 "<div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
-<div class="VPLink link no-icon vp-link" href="/guide/introduction.html">
+<div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«unbreakable:340»</h2>
+<h2 class="title" dir="auto">«unbreakable:340»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <a class="VPLink link no-icon link-text" href="/guide/introduction.html">«url:570» <svg xmlns="http://www.w3.org/2000/svg" class="link-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
 <path fill="currentColor" d="M7.28033 3.21967C6.98744 2.92678 6.51256 2.92678 6.21967 3.21967C5.92678 3.51256 5.92678 3.98744 6.21967 4.28033L7.28033 3.21967ZM11 8L11.5303 8.53033C11.8232 8.23744 11.8232 7.76256 11.5303 7.46967L11 8ZM6.21967 11.7197C5.92678 12.0126 5.92678 12.4874 6.21967 12.7803C6.51256 13.0732 6.98744 13.0732 7.28033 12.7803L6.21967 11.7197ZM6.21967 4.28033L10.4697 8.53033L11.5303 7.46967L7.28033 3.21967L6.21967 4.28033ZM10.4697 7.46967L6.21967 11.7197L7.28033 12.7803L11.5303 8.53033L10.4697 7.46967Z">
@@ -161,19 +155,13 @@ exports[`overflow snapshots > VPFeatures markup with oversized text > VPFeatures
 <div class="items grid-3">
 <div class="item">
 <div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
 <div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«unbreakable:340»</h2>
+<h2 class="title" dir="auto">«unbreakable:340»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <!--v-if-->
 </div>
@@ -181,19 +169,13 @@ exports[`overflow snapshots > VPFeatures markup with oversized text > VPFeatures
 </div>
 <div class="item">
 <div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
 <div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«longSentence:1990»</h2>
+<h2 class="title" dir="auto">«longSentence:1990»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <!--v-if-->
 </div>
@@ -201,19 +183,13 @@ exports[`overflow snapshots > VPFeatures markup with oversized text > VPFeatures
 </div>
 <div class="item">
 <div class="VPFeature">
-<div class="pointer-events-none VPFeaturePN" data-y="[random]">
-<div class="pattern-gradient" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-<div class="pattern-gradient-1" style="mask-image: radial-gradient(180px at -9999px -9999px, white, transparent);">
-</div>
-</div>
 <div class="VPLink no-icon vp-link">
 <div class="header-box">
 <!--v-if-->
-<h2 class="title">«url:570»</h2>
+<h2 class="title" dir="auto">«url:570»</h2>
 </div>
 <article class="box">
-<p class="details">«paragraph:1655»</p>
+<p class="details" dir="auto">«paragraph:1655»</p>
 </article>
 <!--v-if-->
 </div>
@@ -309,7 +285,7 @@ exports[`overflow snapshots > VPTeamMembers markup with oversized text > VPTeamM
 <article class="VPTeamMembersItem medium">
 <div class="profile">
 <figure class="avatar">
-<img class="avatar-img" src="https://www.github.com/brenoepics.png" alt="«unbreakable:340»">
+<img class="avatar-img" src="https://www.github.com/brenoepics.png" loading="lazy" decoding="async" alt="«unbreakable:340»">
 </figure>
 <div class="data">
 <h1 class="name">«unbreakable:340»</h1>

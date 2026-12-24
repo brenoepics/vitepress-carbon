@@ -26,3 +26,20 @@
   clip-path: inset(50%);
   overflow: hidden;
 }
+
+/* VitePress adds the mask URL at build time for icons used in Markdown. */
+:where([class^='vpi-'], [class*=' vpi-'], .vp-icon) {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  mask: var(
+      --icon,
+      url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E')
+    )
+    center / contain no-repeat;
+  background-color: currentColor;
+}
+:where([class^='vpi-'], [class*=' vpi-'], .vp-icon).bg {
+  mask: none;
+  background: var(--icon) center / contain no-repeat;
+}

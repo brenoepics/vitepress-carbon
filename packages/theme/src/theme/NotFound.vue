@@ -35,7 +35,7 @@ onMounted(() => {
     <div class="action">
       <a
         class="link"
-        :href="withBase(root)"
+        :href="withBase(theme.notFound?.link ?? root)"
         :aria-label="theme.notFound?.linkLabel"
       >
         {{ theme.notFound?.linkText ?? 'Take me home' }}

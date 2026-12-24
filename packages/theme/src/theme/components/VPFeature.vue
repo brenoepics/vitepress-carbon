@@ -2,43 +2,22 @@
 import type { CarbonTheme } from '../CarbonTheme.js'
 import VPImage from './VPImage.vue'
 import VPLink from './VPLink.vue'
-import { ref } from 'vue'
-import VPFeaturePattern from './VPFeaturePattern.vue'
 
 defineProps<{
   icon?: CarbonTheme.FeatureIcon
   title: string
-  details?: string
+  details?: string | string[]
   link?: string
   linkText?: string
   rel?: string
   target?: string
 }>()
-
-// Cursor position within the card, driving the radial spotlight mask in
-// VPFeaturePattern. Parked off-card until the pointer actually enters.
-const mouseX = ref(-9999)
-const mouseY = ref(-9999)
-
-function onMouseMove(event: MouseEvent) {
-  const { left, top } = (
-    event.currentTarget as HTMLDivElement
-  ).getBoundingClientRect()
-  mouseX.value = event.clientX - left
-  mouseY.value = event.clientY - top
-}
-
-function onMouseLeave() {
-  mouseX.value = -9999
-  mouseY.value = -9999
-}
 </script>
 
 <template>
-  <div class="VPFeature" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
-    <VPFeaturePattern :mouse-x="mouseX" :mouse-y="mouseY" class="VPFeaturePN" />
+  <div class="VPFeature">
     <VPLink
-      :href="link"
+      :href="linkText ? undefined : link"
       :rel="rel"
       :target="target"
       :no-icon="true"
@@ -62,10 +41,13 @@ function onMouseLeave() {
           :width="icon.width || 40"
         />
         <div v-else-if="icon" class="icon" v-html="icon"></div>
-        <h2 class="title" v-html="title"></h2>
+        <h2 class="title" dir="auto" v-html="title"></h2>
       </div>
       <article class="box">
-        <p v-if="details" class="details" v-html="details"></p>
+        <ul v-if="Array.isArray(details)" class="details">
+          <li v-for="(line, index) in details" :key="index" v-html="line" />
+        </ul>
+        <p v-else-if="details" class="details" dir="auto" v-html="details"></p>
       </article>
       <VPLink
         v-if="linkText"
@@ -238,8 +220,9 @@ function onMouseLeave() {
   stroke-dashoffset: 20;
 }
 
-.VPFeature:hover .VPFeaturePN {
-  opacity: 1;
+ul.details {
+  list-style: disc;
+  padding-inline-start: var(--vp-space-16);
 }
 
 .VPFeature:hover {

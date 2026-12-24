@@ -34,8 +34,6 @@ export function normalizeSnapshot(markup: string): string {
     output
       // Vue's scope ids are not part of what these snapshots guard.
       .replaceAll(/ data-v-[a-z0-9]+=""/g, '')
-      // VPFeaturePattern picks a decorative pattern at random on every render.
-      .replaceAll(/ data-y="-?\d+"/g, ' data-y="[random]"')
       .replaceAll(/></g, '>\n<')
       .trim()
   )

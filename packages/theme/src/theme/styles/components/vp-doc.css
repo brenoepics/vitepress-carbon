@@ -1,3 +1,23 @@
+/* VitePress 2 uses scrollIntoView for fragment links. On phones the
+   navbar scrolls away, while the local menu stays above the article. */
+.vp-doc [id] {
+  --vp-sticky-height: var(--vp-space-48);
+  scroll-margin-top: calc(
+    var(--vp-sticky-height) + var(--vp-layout-top-height, 0px) +
+      var(--vp-extra-scroll-margin, var(--vp-space-24))
+  );
+}
+@media (min-width: 768px) {
+  .vp-doc [id] {
+    --vp-sticky-height: calc(var(--vp-nav-height) + var(--vp-space-48));
+  }
+}
+@media (min-width: 1280px) {
+  .vp-doc [id] {
+    --vp-sticky-height: var(--vp-nav-height);
+  }
+}
+
 /**
  * Headings
  * -------------------------------------------------------------------------- */
@@ -500,6 +520,11 @@
   background-color: var(--vp-code-copy-code-hover-bg);
   white-space: nowrap;
   content: var(--vp-code-copy-copied-text-content);
+}
+
+/* VitePress 2 emits the localized code-copy confirmation on each button. */
+.vp-doc [class*='language-'] > button.copy.copied[data-copied]::before {
+  content: attr(data-copied);
 }
 
 .vp-doc [class*='language-'] > span.lang {

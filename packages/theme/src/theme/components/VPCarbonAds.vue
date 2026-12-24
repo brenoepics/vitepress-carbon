@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* oxlint-disable @typescript-eslint/no-explicit-any */
 import type { CarbonTheme } from '../CarbonTheme.js'
 import { ref, watch, onMounted } from 'vue'
 import { useAside } from '../composables/aside'
@@ -13,16 +12,21 @@ const props = defineProps<{
 const carbonOptions = props.carbonAds
 
 const { isAsideEnabled } = useAside()
-const container = ref()
+const container = ref<HTMLElement>()
 
 let isInitialized = false
 
 function init() {
-  if (!isInitialized) {
+  if (!isInitialized && container.value) {
     isInitialized = true
     const s = document.createElement('script')
     s.id = '_carbonads_js'
-    s.src = `//cdn.carbonads.com/carbon.js?serve=${carbonOptions.code}&placement=${carbonOptions.placement}`
+    const query = new URLSearchParams({
+      serve: carbonOptions.code,
+      placement: carbonOptions.placement,
+      format: carbonOptions.format ?? 'classic'
+    })
+    s.src = `https://cdn.carbonads.com/carbon.js?${query}`
     s.async = true
     container.value.appendChild(s)
   }
@@ -32,7 +36,9 @@ watch(
   () => page.value.relativePath,
   () => {
     if (isInitialized && isAsideEnabled.value) {
-      ;(window as any)._carbonads?.refresh()
+      const ads = (window as Window & { _carbonads?: { refresh(): void } })
+        ._carbonads
+      ads?.refresh()
     }
   }
 )

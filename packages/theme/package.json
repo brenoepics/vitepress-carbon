@@ -22,27 +22,27 @@
   ],
   "type": "module",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "types": "dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
     },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json",
     "./config": {
-      "types": "./dist/theme/config/baseConfig.d.ts",
+      "types": "./dist/types/theme/config/baseConfig.d.ts",
       "default": "./dist/theme/config/baseConfig.js"
     },
     "./components": {
-      "types": "./dist/theme/components/index.d.ts",
+      "types": "./dist/types/theme/components/index.d.ts",
       "default": "./dist/theme/components/index.js"
     }
   },
   "scripts": {
     "clean": "rimraf dist",
     "addAssets": "node scripts/copyTheme.js && node scripts/generateComponentExports.js",
-    "build": "pnpm clean && vue-tsc --noEmit -p ./ && tsc -p ./ && pnpm addAssets",
+    "build": "pnpm clean && vue-tsc --emitDeclarationOnly --declarationDir dist/types -p ./ && tsc -p ./ && pnpm addAssets",
     "prepack": "pnpm build",
     "release": "pnpm build && npm publish"
   },

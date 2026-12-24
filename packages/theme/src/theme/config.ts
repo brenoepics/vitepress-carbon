@@ -62,6 +62,8 @@ export interface ThemeConfig {
    */
   editLink?: EditLink
 
+  /** @deprecated Use lastUpdated.text instead. */
+  lastUpdatedText?: string
   lastUpdated?: LastUpdatedOptions
 
   /**
@@ -117,6 +119,8 @@ export interface ThemeConfig {
    */
   langMenuLabel?: string
 
+  skipToContentLabel?: string
+
   search?:
     | { provider: 'local'; options?: CarbonTheme.LocalSearchOptions }
     | { provider: 'algolia'; options: CarbonTheme.AlgoliaSearchOptions }
@@ -139,6 +143,9 @@ export interface ThemeConfig {
    * @default false
    */
   externalLinkIcon?: boolean
+
+  /** Use a red, orange, yellow scale for danger, warning and caution. */
+  gradedContainers?: boolean
 
   /**
    * Customize text of 404 page.
@@ -384,6 +391,7 @@ export type SocialLinkIcon =
   | 'mastodon'
   | 'npm'
   | 'slack'
+  | 'storybook'
   | 'twitter'
   | 'x'
   | 'youtube'
@@ -392,6 +400,7 @@ export type SocialLinkIcon =
 // footer --------------------------------------------------------------------
 
 export interface Footer {
+  action?: CarbonTheme.Footer['action']
   message?: string
   copyright?: string
 }
@@ -441,6 +450,7 @@ export interface Outline {
 export interface CarbonAdsOptions {
   code: string
   placement: string
+  format?: 'classic' | 'responsive' | 'cover'
 }
 
 // last updated --------------------------------------------------------------
@@ -479,6 +489,7 @@ export interface NotFoundOptions {
    * @default "But if you don't change your direction, and if you keep looking, you may end up where you are heading."
    */
   quote?: string
+  link?: string
 
   /**
    * Set aria label for home link.
