@@ -22,13 +22,13 @@ const {
 } = useSidebarControl(computed(() => props.item))
 
 const sectionTag = computed(() =>
-  hasChildren.value && props.item.text ? 'section' : 'div'
+  hasChildren.value && props.depth < 5 && props.item.text ? 'section' : 'div'
 )
 
 const id = useId()
 
 const textTag = computed(() => {
-  if (props.depth + 2 === 7) {
+  if (props.depth >= 5) {
     return 'p'
   }
 
@@ -59,6 +59,7 @@ const classes = computed(() => [
           :is="textTag"
           class="text"
           :id="collapsible ? id : undefined"
+          dir="auto"
           v-html="item.text"
         />
       </VPLink>
@@ -73,11 +74,17 @@ const classes = computed(() => [
           :aria-expanded="!collapsed"
           @click="toggle"
         >
-          <span v-html="item.text" />
+          <span dir="auto" v-html="item.text" />
           <VPIconChevronRight class="caret-icon" />
         </button>
       </component>
-      <component v-else :is="textTag" class="text" v-html="item.text" />
+      <component
+        v-else
+        :is="textTag"
+        class="text"
+        dir="auto"
+        v-html="item.text"
+      />
 
       <button
         v-if="item.link && collapsible && hasChildren"
@@ -162,7 +169,7 @@ const classes = computed(() => [
 }
 
 .collapsed > .item .caret-icon {
-  transform: none;
+  transform: scaleX(var(--vp-direction-multiplier, 1));
 }
 
 .level-0 > .item .text,

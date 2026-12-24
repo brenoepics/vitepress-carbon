@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { GridSize } from '../composables/sponsor-grid'
-import { ref } from 'vue'
+import { withBase } from 'vitepress'
+import { useTemplateRef } from 'vue'
 import { useSponsorsGrid } from '../composables/sponsor-grid'
 
 export interface Sponsor {
@@ -16,33 +17,32 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'medium'
 })
 
-const el = ref(null)
+const el = useTemplateRef<HTMLUListElement>('el')
 
-useSponsorsGrid({ el, size: props.size })
+useSponsorsGrid({ el, size: () => props.size })
 </script>
 
 <template>
-  <div class="VPSponsorsGrid vp-sponsor-grid" :class="[size]" ref="el">
-    <div
+  <ul class="VPSponsorsGrid vp-sponsor-grid" :class="[size]" ref="el">
+    <li
       v-for="sponsor in data"
       :key="sponsor.name"
       class="vp-sponsor-grid-item"
     >
       <a
-        class="vp-sponsor-grid-link"
-        :href="sponsor.url"
+        class="vp-sponsor-grid-link no-icon"
+        :href="withBase(sponsor.url)"
         target="_blank"
         rel="sponsored noopener"
       >
         <article class="vp-sponsor-grid-box">
-          <h4 class="visually-hidden">{{ sponsor.name }}</h4>
           <img
             class="vp-sponsor-grid-image"
-            :src="sponsor.img"
+            :src="withBase(sponsor.img)"
             :alt="sponsor.name"
           />
         </article>
       </a>
-    </div>
-  </div>
+    </li>
+  </ul>
 </template>

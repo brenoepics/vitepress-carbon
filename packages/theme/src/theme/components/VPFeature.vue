@@ -17,11 +17,11 @@ defineProps<{
 <template>
   <div class="VPFeature">
     <VPLink
-      :href="linkText ? undefined : link"
+      :href="link"
       :rel="rel"
       :target="target"
       :no-icon="true"
-      :tag="link && !linkText ? 'a' : 'div'"
+      :tag="link ? 'a' : 'div'"
       class="vp-link"
     >
       <div class="header-box">
@@ -45,21 +45,19 @@ defineProps<{
       </div>
       <article class="box">
         <ul v-if="Array.isArray(details)" class="details">
-          <li v-for="(line, index) in details" :key="index" v-html="line" />
+          <li
+            v-for="(line, index) in details"
+            :key="index"
+            dir="auto"
+            v-html="line"
+          />
         </ul>
         <p v-else-if="details" class="details" dir="auto" v-html="details"></p>
       </article>
-      <VPLink
-        v-if="linkText"
-        :href="link"
-        :rel="rel"
-        :target="target"
-        :no-icon="true"
-        :tag="link ? 'a' : 'div'"
-        class="link-text"
-      >
-        {{ linkText }}
+      <span v-if="linkText" class="link-text">
+        <bdi>{{ linkText }}</bdi>
         <svg
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           class="link-arrow"
           width="16"
@@ -79,7 +77,7 @@ defineProps<{
             stroke-linecap="round"
           ></path>
         </svg>
-      </VPLink>
+      </span>
     </VPLink>
   </div>
 </template>
@@ -109,6 +107,13 @@ defineProps<{
   flex-direction: column;
   height: 100%;
   gap: 12px;
+}
+
+/* Include the padding in the card's single keyboard and pointer target. */
+a.vp-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .header-box {
@@ -193,7 +198,7 @@ defineProps<{
   text-decoration: none;
 }
 
-.link-text:hover {
+a.vp-link:hover .link-text {
   text-decoration: underline;
   background: linear-gradient(currentColor 0 0) bottom left/ 100% 0.1em
     no-repeat;
@@ -201,14 +206,16 @@ defineProps<{
 
 .link-arrow {
   transition: transform 0.2s;
-  transform: translateX(0);
+  transform: scaleX(var(--vp-direction-multiplier, 1));
 }
 
-.link-text:hover .link-arrow {
-  transform: translateX(4px);
+a.vp-link:hover .link-arrow {
+  transform: scaleX(var(--vp-direction-multiplier, 1))
+    translateX(var(--vp-space-4));
 }
-.link-text:active .link-arrow {
-  transform: translateX(6px);
+a.vp-link:active .link-arrow {
+  transform: scaleX(var(--vp-direction-multiplier, 1))
+    translateX(var(--vp-space-6));
 }
 .link-arrow-icon {
   stroke-dasharray: 10;
@@ -216,7 +223,7 @@ defineProps<{
   transition: stroke-dashoffset 0.2s;
 }
 
-.link-text:hover .link-arrow .link-arrow-icon {
+a.vp-link:hover .link-arrow .link-arrow-icon {
   stroke-dashoffset: 20;
 }
 

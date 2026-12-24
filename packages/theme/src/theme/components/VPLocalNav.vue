@@ -19,11 +19,9 @@ const { y } = useWindowScroll()
 const navHeight = ref(0)
 
 onMounted(() => {
-  navHeight.value = parseInt(
-    getComputedStyle(document.documentElement).getPropertyValue(
-      '--vp-nav-height'
-    )
-  )
+  // Measure the rendered height so rem and calc() values work too.
+  navHeight.value =
+    document.querySelector<HTMLElement>('.VPNavBar')?.offsetHeight ?? 0
 })
 
 const empty = computed(() => {

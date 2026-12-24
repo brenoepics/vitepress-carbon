@@ -50,7 +50,9 @@ const social = computed(
       </template>
     </div>
     <div v-if="translations" class="group translations">
-      <p class="trans-title">{{ currentLang.label }}</p>
+      <p class="trans-title">
+        <bdi>{{ currentLang.label }}</bdi>
+      </p>
 
       <template v-for="locale in localeLinks" :key="locale.link">
         <VPMenuLink :item="locale" v-bind="localeAttributes(locale)" />
@@ -88,9 +90,9 @@ const social = computed(
 }
 
 .trans-title {
-  padding: 0 24px 0 12px;
-  line-height: 32px;
-  font-size: 14px;
+  padding-inline: var(--vp-space-12) var(--vp-space-24);
+  line-height: var(--vp-space-32);
+  font-size: var(--vp-font-size-sm);
   font-weight: 700;
   color: var(--vp-c-text-1);
 }
@@ -109,7 +111,7 @@ const social = computed(
 }
 
 .appearance-action {
-  margin-right: -2px;
+  margin-inline-end: calc(-1 * var(--vp-space-2));
 }
 
 .social-links-list {

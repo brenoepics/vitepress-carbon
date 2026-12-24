@@ -17,7 +17,9 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
     :label="theme.langMenuLabel || 'Change language'"
   >
     <div class="items">
-      <p class="title">{{ currentLang.label }}</p>
+      <p class="title">
+        <bdi>{{ currentLang.label }}</bdi>
+      </p>
 
       <template v-for="locale in localeLinks" :key="locale.link">
         <VPMenuLink :item="locale" v-bind="localeAttributes(locale)" />
@@ -39,9 +41,9 @@ const { localeLinks, currentLang } = useLanguages({ correspondingLink: true })
 }
 
 .title {
-  padding: 0 24px 0 12px;
-  line-height: 32px;
-  font-size: 14px;
+  padding-inline: var(--vp-space-12) var(--vp-space-24);
+  line-height: var(--vp-space-32);
+  font-size: var(--vp-font-size-sm);
   font-weight: 700;
   color: var(--vp-c-text-1);
 }

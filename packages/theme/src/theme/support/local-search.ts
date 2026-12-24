@@ -34,12 +34,25 @@ export function tokenizeSearchText(text: string) {
 
 type Loader = () => Promise<{ default: string }>
 type Settings = CarbonTheme.LocalSearchOptions['miniSearch']
-const indexes = new WeakMap<Loader, { settings: Settings; index: MiniSearch }>()
 
-export async function loadIndex(load: Loader | undefined, settings: Settings) {
+const indexes = new WeakMap<
+  Loader,
+  {
+    settings: Settings
+    locale?: Settings
+    index: MiniSearch
+  }
+>()
+
+export async function loadIndex(
+  load: Loader | undefined,
+  settings: Settings,
+  locale?: Settings
+) {
   if (!load) return null
   const cached = indexes.get(load)
-  if (cached && cached.settings === settings) return cached.index
+  if (cached && cached.settings === settings && cached.locale === locale)
+    return cached.index
   const json = (await load()).default
   if (!json) return null
   const index = MiniSearch.loadJSON(json, {
@@ -50,11 +63,13 @@ export async function loadIndex(load: Loader | undefined, settings: Settings) {
       fuzzy: 0.2,
       prefix: true,
       boost: { title: 4, text: 2, titles: 1 },
-      ...settings?.searchOptions
+      ...settings?.searchOptions,
+      ...locale?.searchOptions
     },
-    ...settings?.options
+    ...settings?.options,
+    ...locale?.options
   })
-  indexes.set(load, { settings, index })
+  indexes.set(load, { settings, locale, index })
   return index
 }
 

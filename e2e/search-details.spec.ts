@@ -44,3 +44,27 @@ test('detailed search preserves the keyboard selection and caches page text', as
     'localsearch-item-0'
   )
 })
+
+test('search keeps a selected result visible as excerpts expand', async ({
+  page
+}) => {
+  await gotoHydrated(page, '/guide/introduction')
+  await page.setViewportSize({ width: 900, height: 450 })
+  await page.keyboard.press('/')
+  const input = page.getByRole('combobox')
+  await input.fill('guide')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('option').nth(4)).toBeVisible()
+  await input.press('ArrowUp')
+  const selected = dialog.locator('.result.selected')
+  const target = await selected.getAttribute('href')
+  const toggle = dialog.getByRole('button', { name: 'Display detailed list' })
+  await toggle.click()
+  await expect(dialog.locator('.excerpt').first()).toBeVisible()
+  await expect(selected).toHaveAttribute('href', target!)
+  await expect(selected).toBeInViewport()
+  await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+  await expect(input).toBeFocused()
+  await input.press('Escape')
+  await expect(dialog).toBeHidden()
+})

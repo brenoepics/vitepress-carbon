@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import * as vitepress from 'vitepress'
-import { useTemplateRef, type ComputedRef, type ShallowRef } from 'vue'
+import {
+  computed,
+  useTemplateRef,
+  type ComputedRef,
+  type ShallowRef
+} from 'vue'
+import { bundledSocialIcon } from '../support/socialIcons'
 
 type Icon = string | { svg: string }
 type UseIcon = (
@@ -14,10 +20,17 @@ const element = useTemplateRef<HTMLElement>('element')
 // Keep the v1 module graph valid without a static import of a v2-only API.
 const useIcon: UseIcon | undefined = Reflect.get(vitepress, 'useIcon')
 const iconClass = useIcon?.(() => props.icon, element)
+const svg = computed(() => {
+  if (typeof props.icon === 'object') return props.icon.svg
+  // VitePress 1 has no icon service. Resolve supported Simple Icons locally.
+  if (!useIcon)
+    return bundledSocialIcon(props.icon.replace(/^simple-icons:/, ''))?.svg
+  return undefined
+})
 </script>
 
 <template>
-  <span v-if="typeof icon === 'object'" class="VPIcon" v-html="icon.svg" />
+  <span v-if="svg !== undefined" class="VPIcon" v-html="svg" />
   <span v-else ref="element" class="VPIcon" :class="iconClass" />
 </template>
 

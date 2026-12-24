@@ -1,7 +1,6 @@
 <script lang="ts" setup>
-import { useScrollLock } from '@vueuse/core'
+import { useBodyScrollLock } from '../composables/scroll-lock'
 import { useFocusTrap } from '@vueuse/integrations/useFocusTrap'
-import { inBrowser } from 'vitepress'
 import { ref, watch } from 'vue'
 import { useData } from '../composables/data'
 import { useSidebar } from '../composables/sidebar'
@@ -13,7 +12,7 @@ const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<(e: 'close') => void>()
 
 const navEl = ref<HTMLElement>()
-const isLocked = useScrollLock(inBrowser ? document.body : null)
+const isLocked = useBodyScrollLock()
 const { activate, deactivate } = useFocusTrap(navEl, {
   allowOutsideClick: true,
   fallbackFocus: '#VPSidebarNav'

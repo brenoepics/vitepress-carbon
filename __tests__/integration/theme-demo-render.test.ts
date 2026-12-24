@@ -79,7 +79,10 @@ describe('theme and demo integration rendering', () => {
     expect(html).toContain('Carbon is a VitePress theme for teams')
     expect(html).toContain('VPDocAside')
     expect(html).toContain('On this page')
-    expect(html).toContain('href="#installation" class="vp-outline-li')
+    const installation = html
+      .match(/<a [^>]*class="vp-outline-li"[^>]*>/g)
+      ?.find((link) => link.includes('href="#installation"'))
+    expect(installation).toContain('title="Installation"')
     expect(html).toContain('Getting Started')
     expect(html).toContain('create a repository from the Carbon template')
   })

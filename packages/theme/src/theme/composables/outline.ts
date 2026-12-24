@@ -27,7 +27,7 @@ export function getHeaders(range: CarbonTheme.Config['outline']) {
     title: string
     element: HTMLHeadingElement
   }[] = Array.from(
-    document.querySelectorAll('.VPDoc .vp-doc :where(h1,h2,h3,h4,h5,h6)')
+    document.querySelectorAll('.VPDoc :where(h1,h2,h3,h4,h5,h6)')
   )
     .filter((el) => el.id && el.hasChildNodes())
     .map((el) => {

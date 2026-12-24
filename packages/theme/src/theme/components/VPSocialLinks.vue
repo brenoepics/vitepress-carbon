@@ -12,22 +12,29 @@ withDefaults(
 </script>
 
 <template>
-  <div class="VPSocialLinks">
-    <VPSocialLink
-      v-for="{ link, icon, ariaLabel, target } in links"
-      :key="link"
-      :icon="icon"
-      :link="link"
-      :ariaLabel="ariaLabel"
-      :target="target"
-      :me="me"
-    />
-  </div>
+  <ul class="VPSocialLinks">
+    <li v-for="{ link, icon, ariaLabel, target } in links" :key="link">
+      <VPSocialLink
+        :icon="icon"
+        :link="link"
+        :ariaLabel="ariaLabel"
+        :target="target"
+        :me="me"
+      />
+    </li>
+  </ul>
 </template>
 
 <style scoped>
 .VPSocialLinks {
   display: flex;
   justify-content: center;
+}
+
+.vp-doc .VPSocialLinks,
+.vp-doc .VPSocialLinks > li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 </style>

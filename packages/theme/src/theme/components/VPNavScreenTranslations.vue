@@ -27,9 +27,9 @@ function toggle() {
       class="title"
       @click="toggle"
     >
-      <VPIconLanguages class="icon lang" />
+      <VPIconLanguages class="icon lang" aria-hidden="true" />
       {{ currentLang.label }}
-      <VPIconChevronDown class="icon chevron" />
+      <VPIconChevronDown class="icon chevron" aria-hidden="true" />
     </button>
 
     <ul v-show="isOpen" :id="id" class="list">
@@ -64,15 +64,16 @@ function toggle() {
 }
 
 .icon.lang {
-  margin-right: 8px;
+  margin-inline-end: var(--vp-space-8);
 }
 
 .icon.chevron {
-  margin-left: 4px;
+  margin-inline-start: var(--vp-space-4);
 }
 
 .list {
-  padding: 4px 0 0 24px;
+  padding-block-start: var(--vp-space-4);
+  padding-inline-start: var(--vp-space-24);
 }
 
 .link {

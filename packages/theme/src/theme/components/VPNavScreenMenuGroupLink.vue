@@ -30,7 +30,7 @@ const { href, active, current } = useNavItemLink(() => props.item)
 <style scoped>
 .VPNavScreenMenuGroupLink {
   display: block;
-  margin-left: 12px;
+  margin-inline-start: var(--vp-space-12);
   line-height: var(--vp-space-32);
   font-size: var(--vp-font-size-sm);
   font-weight: 400;

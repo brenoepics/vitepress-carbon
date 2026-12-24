@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, type Ref } from 'vue'
+import { computed, inject, useSlots, type Ref } from 'vue'
 import type { CarbonTheme } from '../CarbonTheme.js'
 import VPButton from './VPButton.vue'
 import VPImage from './VPImage.vue'
@@ -13,7 +13,7 @@ export interface HeroAction {
   rel?: string
 }
 
-defineProps<{
+const props = defineProps<{
   name?: string
   text?: string
   tagline?: string
@@ -22,22 +22,32 @@ defineProps<{
   icon?: HighlightIcon
 }>()
 
-const heroImageSlotExists = inject('hero-image-slot-exists') as Ref<boolean>
+const heroImageSlotExists = inject<Ref<boolean> | undefined>(
+  'hero-image-slot-exists',
+  undefined
+)
+const slots = useSlots()
+const hasImage = computed(
+  () =>
+    !!(props.image || (heroImageSlotExists?.value ?? slots['home-hero-image']))
+)
 </script>
 
 <template>
-  <div class="VPHero" :class="{ 'has-image': image || heroImageSlotExists }">
+  <div class="VPHero" :class="{ 'has-image': hasImage }">
     <div class="container">
       <div class="main">
         <VPHighlight v-if="icon" class="git-highlight" :icon="icon" />
         <div class="home-hero">
           <slot name="home-hero-info-before" />
           <slot name="home-hero-info">
-            <h1 v-if="name" class="name">
-              <span v-html="name" class="clip"></span>
+            <h1 v-if="name || text" class="heading">
+              <span v-if="name" class="name" dir="auto">
+                <span v-html="name" class="clip"></span>
+              </span>
+              <span v-if="text" v-html="text" class="text" dir="auto"></span>
             </h1>
-            <p v-if="text" v-html="text" class="text"></p>
-            <p v-if="tagline" v-html="tagline" class="tagline"></p>
+            <p v-if="tagline" v-html="tagline" class="tagline" dir="auto"></p>
           </slot>
           <slot name="home-hero-info-after" />
           <div v-if="actions" class="actions">
@@ -58,7 +68,7 @@ const heroImageSlotExists = inject('hero-image-slot-exists') as Ref<boolean>
         </div>
       </div>
 
-      <div v-if="image || heroImageSlotExists" class="image">
+      <div v-if="hasImage" class="image">
         <div class="image-container">
           <div class="image-bg" />
           <slot name="home-hero-image">
@@ -101,6 +111,7 @@ const heroImageSlotExists = inject('hero-image-slot-exists') as Ref<boolean>
 
 .name,
 .text {
+  display: block;
   font-family: var(--vp-font-family-display);
   font-size: var(--vp-font-size-xl);
   font-weight: 600;

@@ -63,10 +63,12 @@ function useNavMatch() {
   return (path: string, match?: string) => {
     const hash = 'hash' in route ? route.hash : hashRef.value
     if (match) return isActive(route.data.relativePath, match, true)
-    const [url, fragment] = path.split('#')
+    // Browsers omit scroll-to-text directives from location.hash.
+    const anchor = path.indexOf('#')
+    if (anchor === -1) return isActive(route.data.relativePath, path)
     return (
-      isActive(route.data.relativePath, url) &&
-      (!fragment || hash === '#' + fragment)
+      isActive(route.data.relativePath, path.slice(0, anchor)) &&
+      hash === path.slice(anchor).split(':~:', 1)[0]
     )
   }
 }

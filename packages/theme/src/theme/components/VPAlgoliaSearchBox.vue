@@ -13,9 +13,15 @@ const props = defineProps<{ algolia: CarbonTheme.AlgoliaSearchOptions }>()
 const emit = defineEmits<(e: 'open') => void>()
 const router = useRouter()
 const { site, localeIndex, lang } = useData()
-const config = computed(() =>
-  resolveSearch(props.algolia, localeIndex.value, lang.value)
-)
+type ResolvedSearch = ReturnType<typeof resolveSearch>
+// VitePress can recreate an equivalent theme config when the route changes.
+// Preserve the current assistant thread until its settings actually change.
+const config = computed<ResolvedSearch>((previous) => {
+  const next = resolveSearch(props.algolia, localeIndex.value, lang.value)
+  return previous && JSON.stringify(previous) === JSON.stringify(next)
+    ? previous
+    : next
+})
 const shortcuts = computed(
   () => config.value.panel?.keyboardShortcuts?.['Ctrl/Cmd+I'] !== false
 )
@@ -34,10 +40,12 @@ let returnFocus: HTMLElement | null = null
 let generation = 0
 let pending: { target: Target; message?: InitialMessage } | undefined
 let loading = false
+let active: Target | undefined
 
 function cleanup() {
   generation++
   pending = undefined
+  active = undefined
   loading = false
   modal?.destroy()
   panel?.destroy()
@@ -46,12 +54,30 @@ function cleanup() {
 }
 
 watch(config, cleanup)
+watch(
+  () => config.value.warning,
+  (warning) => {
+    if (warning) console.warn(`[vitepress-carbon] ${warning}`)
+  },
+  { immediate: true }
+)
 onBeforeUnmount(cleanup)
 
-function restoreFocus() {
-  if (pending) return
+function restoreFocus(target: Target) {
+  // The previous SDK can finish closing after the other one opened.
+  if (pending || active !== target) return
+  active = undefined
   returnFocus?.focus()
   returnFocus = null
+}
+
+function focusInput(target: Target) {
+  requestAnimationFrame(() => {
+    if (active !== target) return
+    const selector =
+      target === 'search' ? '#docsearch-input' : '#docsearch-sidepanel textarea'
+    document.querySelector<HTMLElement>(selector)?.focus()
+  })
 }
 
 function onReady() {
@@ -59,27 +85,30 @@ function onReady() {
   queueMicrotask(() => {
     if (!pending) return
     if (pending.target === 'search' && modal?.isReady) {
+      active = 'search'
+      pending = undefined
       modal.open()
-      pending = undefined
     } else if (pending.target === 'askAi' && panel?.isReady) {
-      panel.open(pending.message)
+      active = 'askAi'
+      const { message } = pending
       pending = undefined
+      panel.open(message)
     }
   })
 }
 
 async function open(target: Target, message?: InitialMessage) {
   const { options, panel: panelOptions } = config.value
-  if (target === 'askAi' && panel?.isOpen) {
-    panel.close()
+  if (target === active && (target === 'search' ? modal : panel)?.isOpen) {
+    focusInput(target)
     return
   }
   emit('open')
   pending = { target, message }
   if (!returnFocus && document.activeElement instanceof HTMLElement)
     returnFocus = document.activeElement
-  if (target === 'search') panel?.close()
-  else modal?.close()
+  if (target === 'search' && panel?.isOpen) panel.close()
+  if (target === 'askAi' && modal?.isOpen) modal.close()
   if (loading) return
   const revision = generation
   loading = true
@@ -118,7 +147,10 @@ async function open(target: Target, message?: InitialMessage) {
             }
           : undefined,
         onReady,
-        onClose: restoreFocus
+        onOpen: () => focusInput('search'),
+        onClose: () => {
+          if (revision === generation) restoreFocus('search')
+        }
       } as DocSearchProps)
     } else if (target === 'askAi' && !panel && panelOptions) {
       const [{ default: sidepanel }] = await Promise.all([
@@ -135,13 +167,17 @@ async function open(target: Target, message?: InitialMessage) {
         container: '#vp-docsearch-sidepanel',
         keyboardShortcuts: { 'Ctrl/Cmd+I': false },
         onReady,
-        onClose: restoreFocus
+        onOpen: () => focusInput('askAi'),
+        onClose: () => {
+          if (revision === generation) restoreFocus('askAi')
+        }
       } as SidepanelProps)
     }
   } catch {
     if (revision === generation) {
       pending = undefined
-      restoreFocus()
+      if (active) restoreFocus(active)
+      else returnFocus = null
       console.warn('Could not load DocSearch. Please try again.')
     }
   } finally {
@@ -208,7 +244,7 @@ onKeyStroke(['k', 'K', 'i', 'I', '/'], (event) => {
     :title="askLabel"
     :aria-label="askLabel"
     :aria-keyshortcuts="shortcuts ? 'Control+i Meta+i' : undefined"
-    @click="open('askAi')"
+    @click="panel?.isOpen ? panel.close() : open('askAi')"
   >
     <svg
       viewBox="0 0 16 16"

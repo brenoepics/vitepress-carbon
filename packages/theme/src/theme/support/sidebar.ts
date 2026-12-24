@@ -98,6 +98,17 @@ export function getFlatSideBarLinks(sidebar: SidebarItem[]): SidebarLink[] {
   return links
 }
 
+// The browser percent-encodes IDs. Text fragments do not identify a
+// different heading, and a literal percent sign can occur in custom IDs.
+function headingHash(hash: string) {
+  const anchor = hash.split(':~:', 1)[0]
+  try {
+    return decodeURIComponent(anchor)
+  } catch {
+    return anchor
+  }
+}
+
 export function isSidebarLinkActive(
   path: string,
   link?: string,
@@ -107,7 +118,8 @@ export function isSidebarLinkActive(
   const index = link.indexOf('#')
   if (index < 0) return isActive(path, link)
   return (
-    (hash === undefined || link.slice(index) === hash) &&
+    (hash === undefined ||
+      headingHash(link.slice(index)) === headingHash(hash)) &&
     isActive(path, link.slice(0, index))
   )
 }

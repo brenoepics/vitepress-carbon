@@ -1,4 +1,5 @@
-/// <reference types="vite-plus/client" />
+/// <reference types="vite/client" />
+/// <reference types="web-bluetooth" />
 
 declare const __VP_HASH_MAP__: Record<string, string>
 declare const __VP_LOCAL_SEARCH__: boolean

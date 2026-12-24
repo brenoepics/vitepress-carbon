@@ -3,6 +3,7 @@
 import { onKeyStroke } from '@vueuse/core'
 import { computed, defineAsyncComponent, inject, ref } from 'vue'
 import { useData } from '../composables/data'
+import { useLayout } from '../composables/layout'
 import VPNavBarSearchButton from './VPNavBarSearchButton.vue'
 
 const VPLocalSearchBox = __VP_LOCAL_SEARCH__
@@ -23,8 +24,15 @@ const showSearch = ref(false)
 const local = __VP_LOCAL_SEARCH__ && !__ALGOLIA__
 const closeScreen = inject<() => void>('close-screen', () => {})
 
-function open() {
+const { close: closeSidebar } = useLayout()
+
+function closeDrawers() {
   closeScreen()
+  closeSidebar()
+}
+
+function open() {
+  closeDrawers()
   showSearch.value = true
 }
 
@@ -59,7 +67,7 @@ if (local) {
     <VPAlgoliaSearchBox
       v-else-if="algolia"
       :algolia="algolia"
-      @open="closeScreen"
+      @open="closeDrawers"
     />
   </div>
 </template>

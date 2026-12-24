@@ -3,11 +3,11 @@
     <div class="title">
       <div class="title-line" />
       <h2 v-if="$slots.title" class="title-text">
-        <slot name="title" />
+        <bdi><slot name="title" /></bdi>
       </h2>
     </div>
     <p v-if="$slots.lead" class="lead">
-      <slot name="lead" />
+      <bdi><slot name="lead" /></bdi>
     </p>
     <div v-if="$slots.members" class="members">
       <slot name="members" />
@@ -33,6 +33,7 @@
 }
 
 .title {
+  overflow-wrap: anywhere;
   position: relative;
   margin: 0 auto;
   max-width: 1152px;
@@ -43,13 +44,15 @@
 .title-line {
   position: absolute;
   top: 16px;
-  left: 0;
+  inset-inline-start: 0;
   width: 100%;
   height: 1px;
   background-color: var(--vp-c-divider);
 }
 
 .title-text {
+  margin: 0;
+  border-bottom: 0;
   position: relative;
   display: inline-block;
   padding: 0 24px;
@@ -61,6 +64,7 @@
 }
 
 .lead {
+  overflow-wrap: anywhere;
   margin: 0 auto;
   max-width: 480px;
   padding-top: 12px;

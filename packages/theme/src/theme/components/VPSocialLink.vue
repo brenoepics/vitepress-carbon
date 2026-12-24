@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { withBase } from 'vitepress'
 import { isExternal } from '../../shared'
 import VPIcon from './VPIcon.vue'
-import { icons } from '../support/socialIcons'
+import { bundledSocialIcon } from '../support/socialIcons'
 
 const props = defineProps<{
   icon: CarbonTheme.SocialLinkIcon
@@ -18,9 +18,10 @@ const qualifiedIcon = computed(() => {
   const { icon } = props
   if (typeof icon === 'object') return icon
   // The bundled SVGs also work on VitePress 1, before its icon service.
-  if (Object.hasOwn(icons, icon))
-    return { svg: icons[icon as keyof typeof icons] }
-  return icon.includes(':') ? icon : `simple-icons:${icon}`
+  return (
+    bundledSocialIcon(icon) ??
+    (icon.includes(':') ? icon : `simple-icons:${icon}`)
+  )
 })
 </script>
 

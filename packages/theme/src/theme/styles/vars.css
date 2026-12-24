@@ -275,6 +275,18 @@
   --vp-c-brand-soft: #388bfd1a;
 }
 
+/* Keep direction independent of the active color scheme. */
+:root,
+[dir='ltr'] {
+  --vp-direction-multiplier: 1;
+  --vp-direction-mark: '\200E';
+}
+
+[dir='rtl'] {
+  --vp-direction-multiplier: -1;
+  --vp-direction-mark: '\200F';
+}
+
 /* Mode-independent dimensions share a single definition. */
 :root,
 .dark {

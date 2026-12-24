@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import { useBodyScrollLock } from '../composables/scroll-lock'
 import localSearchIndex from '@localSearchIndex'
 import {
   computedAsync,
   onKeyStroke,
   useEventListener,
   useLocalStorage,
-  useScrollLock,
   useSessionStorage
 } from '@vueuse/core'
 import { useFocusTrap } from '@vueuse/integrations/useFocusTrap'
@@ -20,12 +20,11 @@ import {
   excerpt,
   resultUrl
 } from '../support/local-search'
-import { dataSymbol, inBrowser, useRouter } from 'vitepress'
+import { dataSymbol, useRouter } from 'vitepress'
 import {
   computed,
   createApp,
   nextTick,
-  onBeforeUnmount,
   onMounted,
   ref,
   shallowRef,
@@ -70,13 +69,20 @@ useFocusTrap(el, {
   immediate: true,
   initialFocus: '#localsearch-input',
   delayInitialFocus: false,
+  escapeDeactivates: false,
   onPostActivate: () => focusSearchInput()
 })
 const { localeIndex, theme } = vitePressData
 const settings = computed(() => {
   const search = theme.value.search
   const config = search?.provider === 'local' ? search.options : undefined
-  return { ...config, ...config?.locales?.[localeIndex.value] }
+  const locale = config?.locales?.[localeIndex.value]
+  return {
+    ...config,
+    ...locale,
+    baseIndex: config?.miniSearch,
+    localIndex: locale?.miniSearch
+  }
 })
 const loadingIndex = ref(false)
 const searching = ref(false)
@@ -89,7 +95,8 @@ const searchIndex = computedAsync(
     try {
       return await loadIndex(
         searchIndexData.value[localeIndex.value],
-        settings.value.miniSearch
+        settings.value.baseIndex,
+        settings.value.localIndex
       )
     } catch {
       // An unavailable locale index must not prevent the user from navigating.
@@ -141,7 +148,7 @@ const suggestions = getFlatSideBarLinks(sidebar.value)
   .slice(0, 5)
   .map(({ link, text }) => ({
     id: normalizeLink(link),
-    title: text,
+    title: highlight(plainTitle(text)),
     titles: []
   }))
 
@@ -283,12 +290,18 @@ function moveSelection(step: number) {
   const count = options.value.length
   if (!count) return
   selectedIndex.value = (selectedIndex.value + step + count) % count
-  nextTick(() => {
-    resultsEl.value
-      ?.querySelector('.selected')
-      ?.scrollIntoView({ block: 'nearest' })
-  })
+  nextTick(scrollToSelection)
 }
+
+function scrollToSelection() {
+  resultsEl.value
+    ?.querySelector('.selected')
+    ?.scrollIntoView({ block: 'nearest' })
+}
+
+// Inserting or removing snippets above the active option can push it out of
+// view. Keep the selected row in view without resetting keyboard selection.
+watch(details, scrollToSelection, { flush: 'post' })
 
 const router = useRouter()
 
@@ -302,7 +315,9 @@ function selectResult(event: KeyboardEvent) {
   }
 }
 
-onKeyStroke('Escape', () => {
+onKeyStroke('Escape', (event) => {
+  if (event.isComposing) return
+  event.preventDefault()
   emit('close')
 })
 
@@ -340,14 +355,10 @@ useEventListener('popstate', (event) => {
 })
 
 /** Lock body */
-const isLocked = useScrollLock(inBrowser ? document.body : null)
+const isLocked = useBodyScrollLock()
 
 onMounted(() => {
   isLocked.value = true
-})
-
-onBeforeUnmount(() => {
-  isLocked.value = false
 })
 
 function toggleDetails() {
@@ -369,6 +380,7 @@ function resetSearch() {
       aria-modal="true"
       :aria-label="buttonText"
       class="VPLocalSearchBox"
+      @keydown="navigate"
     >
       <div class="backdrop" @click="$emit('close')" />
 
@@ -448,7 +460,6 @@ function resetSearch() {
             maxlength="64"
             autocomplete="off"
             spellcheck="false"
-            @keydown="navigate"
             @keydown.enter="selectResult"
             class="search-input"
           />

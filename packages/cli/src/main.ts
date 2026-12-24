@@ -1,10 +1,9 @@
-/* oxlint-disable @typescript-eslint/no-explicit-any */
-import { defineCommand } from 'citty'
+import { defineCommand, type CommandDef } from 'citty'
 import vpcarPkg from '../package.json' with { type: 'json' }
 import { commands } from './commands/index.js'
 import { checkEngines } from './utils/engines.js'
 
-export const main = defineCommand({
+export const main: CommandDef = defineCommand({
   meta: {
     name: vpcarPkg.name,
     version: vpcarPkg.version,
@@ -24,4 +23,4 @@ export const main = defineCommand({
       await backgroundTask
     }
   }
-}) as any /* TODO: Fix rollup type inline issue */
+})

@@ -1,16 +1,17 @@
 <script lang="ts" setup>
+import { computed } from 'vue'
 import { createSearchTranslate } from '../support/translation'
 import type { ButtonTranslations } from '../../vp-node'
 
-defineProps<{ text?: string; label?: string }>()
+const props = defineProps<{ text?: string; label?: string }>()
 const defaultTranslations: { button: ButtonTranslations } = {
   button: {
-    buttonText: 'Search docs',
-    buttonAriaLabel: 'Search docs'
+    buttonText: 'Search docs'
   }
 }
 
 const translate = createSearchTranslate(defaultTranslations)
+const buttonText = computed(() => props.text ?? translate('button.buttonText'))
 </script>
 
 <template>
@@ -19,7 +20,7 @@ const translate = createSearchTranslate(defaultTranslations)
     class="DocSearch DocSearch-Button"
     aria-keyshortcuts="/ Control+k Meta+k"
     aria-haspopup="dialog"
-    :aria-label="label ?? translate('button.buttonAriaLabel')"
+    :aria-label="label || translate('button.buttonAriaLabel') || buttonText"
   >
     <span class="DocSearch-Button-Container">
       <svg
@@ -34,9 +35,7 @@ const translate = createSearchTranslate(defaultTranslations)
           d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"
         ></path>
       </svg>
-      <span class="DocSearch-Button-Placeholder">{{
-        text ?? translate('button.buttonText')
-      }}</span>
+      <span class="DocSearch-Button-Placeholder">{{ buttonText }}</span>
     </span>
     <kbd class="shortcut" aria-hidden="true">/</kbd>
   </button>

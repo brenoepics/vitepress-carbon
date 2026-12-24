@@ -26,11 +26,12 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "check": "vp check",
-    "typecheck": "tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit -p ../demo",
+    "typecheck": "tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit -p ../demo && tsc --noEmit -p __tests__ && tsc --noEmit -p e2e && tsc --noEmit -p packages/storybook && tsc --noEmit -p packages/cli",
     "build": "pnpm --filter vitepress-carbon run build && pnpm --filter vpcar run build && pnpm --filter vitepress-carbon-demo build && pnpm storybook-build",
     "test": "vp test run",
     "test:components": "vp test run __tests__/components",
     "test:integration": "vp test run __tests__/integration",
+    "test:compat": "pnpm --filter vitepress-carbon run build && node scripts/verify-vitepress.mjs",
     "e2e:install": "playwright install --with-deps chromium",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "e2e:build": "pnpm --filter vitepress-carbon run build && pnpm --filter vitepress-carbon-demo run demo-build",
@@ -42,16 +43,22 @@
     "vue": "^3.5.43"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
     "@changesets/cli": "^3.2.0",
     "@playwright/test": "^1.63.0",
+    "@types/node": "^26.0.0",
+    "@types/picomatch": "^4.0.2",
+    "@types/react": "^18.3.20",
+    "@types/web-bluetooth": "^0.0.22",
     "@vitejs/plugin-vue": "^6.0.9",
     "@vue/test-utils": "^2.5.1",
     "happy-dom": "^21.0.4",
+    "markdown-it-mathjax3": "^4.3.2",
     "minisearch": "^7.2.0",
+    "preact": "^10.29.0",
+    "search-insights": "^2.17.3",
     "typescript": "^5.9.3",
-    "vite-plus": "catalog:",
-    "vite": "^6.4.6"
+    "vite": "^6.4.6",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "vitepress": "^1.5.0 || ^2.0.0-alpha.21"
@@ -60,18 +67,21 @@
     "node": ">=22.18.0"
   },
   "pnpm": {
-    "comment": "Overrides for transitive dependencies (pnpm@9 reads pnpm.overrides from package.json, not from pnpm-workspace.yaml). Security patches are caret-bounded to the compatible major so parents keep resolving; the typescript pin keeps the toolchain on the declared 5.x line so autoInstallPeers can't pull the TS 7 compiler and break vue-tsc/unbuild.",
+    "comment": "pnpm 9 reads overrides here. Keep the TS 5 compiler for vue-tsc and unbuild. VitePress 1 uses MathJax plugin 4. The DOM patch restores its legacy selector imports on the fixed domutils release. Node 22.18+ supports requiring ESM.",
     "overrides": {
       "@xmldom/xmldom": "^0.9.12",
       "brace-expansion": "^5.0.9",
       "cross-spawn@7": "^7.1.1",
+      "css-what@6": "^8.1.0",
       "defu": "^6.1.5",
+      "domutils@2": "4.1.2",
       "esbuild": "^0.25.0",
-      "vitepress@1>vite": "^6.4.6",
+      "glob@13": "^14.0.6",
       "js-yaml@3": "^3.15.2",
       "js-yaml@4": "^4.3.2",
       "linkify-it": "^5.0.2",
       "markdown-it": "^14.2.0",
+      "minimatch@10": "^11.0.8",
       "nanoid@3": "^3.3.18",
       "picomatch@2": "^2.3.2",
       "picomatch@4": "^4.0.4",
@@ -80,8 +90,15 @@
       "semver@7": "^7.8.6",
       "source-map-js": "^1.2.2",
       "svgo": "^4.1.0",
+      "svgo@4>css-select": "^7.0.0",
+      "svgo@4>css-what": "^8.1.0",
       "typescript": "$typescript",
+      "vitepress@1>vite": "^6.4.6",
       "ws": "^8.23.0"
+    },
+    "patchedDependencies": {
+      "vitepress@1.6.4": "patches/vitepress@1.6.4.patch",
+      "domutils@4.1.2": "patches/domutils@4.1.2.patch"
     }
   },
   "packageManager": "pnpm@9.9.0"

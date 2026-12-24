@@ -1,6 +1,6 @@
 {
   "extends": "./../../tsconfig.json",
-  "files": ["../theme/src/shims.d.ts", "../theme/vite-env.d.ts"],
+  "files": ["../theme/src/shims.d.ts"],
   "compilerOptions": {
     "rootDir": "../..",
     "target": "es2016",
@@ -12,7 +12,7 @@
       "vitepress-carbon": ["../theme/src/index.ts"],
       "vitepress-carbon/config": ["../theme/src/theme/config/baseConfig.ts"]
     },
-    "skipLibCheck": true
+    "skipLibCheck": false
   },
 
   "include": ["./src/**/*", "./.vitepress/**/*"],

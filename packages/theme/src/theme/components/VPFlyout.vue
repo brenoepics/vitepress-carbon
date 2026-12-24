@@ -74,12 +74,17 @@ function onMenuClick(event: MouseEvent) {
       @click="open = !open"
     >
       <span v-if="button || icon" class="text">
-        <component v-if="icon" :is="icon" class="option-icon" />
-        <span v-if="button" v-html="button"></span>
-        <VPIconChevronDown class="text-icon" />
+        <component
+          v-if="icon"
+          :is="icon"
+          class="option-icon"
+          aria-hidden="true"
+        />
+        <span v-if="button" dir="auto" v-html="button"></span>
+        <VPIconChevronDown class="text-icon" aria-hidden="true" />
       </span>
 
-      <VPIconMoreHorizontal v-else class="icon" />
+      <VPIconMoreHorizontal v-else class="icon" aria-hidden="true" />
     </button>
 
     <div v-show="open" :id="id" ref="menu" class="menu" @click="onMenuClick">

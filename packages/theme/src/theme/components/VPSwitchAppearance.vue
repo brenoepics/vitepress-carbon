@@ -22,11 +22,12 @@ const switchTitle = computed(() => {
   <VPSwitch
     :title="switchTitle"
     class="VPSwitchAppearance"
+    :aria-label="theme.darkModeSwitchLabel || 'Appearance'"
     :aria-checked="isDark"
     @click="toggleAppearance"
   >
-    <VPIconSun class="sun" />
-    <VPIconMoon class="moon" />
+    <VPIconSun class="sun" aria-hidden="true" />
+    <VPIconMoon class="moon" aria-hidden="true" />
   </VPSwitch>
 </template>
 
@@ -48,7 +49,6 @@ const switchTitle = computed(() => {
 }
 
 .dark .VPSwitchAppearance :deep(.check) {
-  /*rtl:ignore*/
-  transform: translateX(18px);
+  transform: translateX(calc(100% * var(--vp-direction-multiplier, 1)));
 }
 </style>

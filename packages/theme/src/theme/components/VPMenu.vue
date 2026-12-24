@@ -76,6 +76,6 @@ defineProps<{
 }
 
 .VPMenu :deep(.action) {
-  padding-left: 24px;
+  padding-inline-start: var(--vp-space-24);
 }
 </style>

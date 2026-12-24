@@ -39,8 +39,13 @@ const grid = computed(() => {
 <template>
   <div v-if="features" class="VPFeatures">
     <div class="container">
-      <div class="items" :class="grid">
-        <div v-for="feature in features" :key="feature.title" class="item">
+      <ul class="items" :class="grid">
+        <li
+          v-for="feature in features"
+          :key="feature.title"
+          class="item"
+          :class="grid"
+        >
           <VPFeature
             :icon="feature.icon"
             :title="feature.title"
@@ -50,8 +55,8 @@ const grid = computed(() => {
             :rel="feature.rel"
             :target="feature.target"
           />
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </div>
 </template>
@@ -80,6 +85,9 @@ const grid = computed(() => {
 }
 
 .items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;

@@ -59,11 +59,13 @@ export function resolveSearch(
     apiKey: assistant?.apiKey ?? options.apiKey,
     indexName: assistant?.indexName ?? options.indexName
   }
-  const usePanel =
-    !!assistant?.assistantId &&
-    !!(credentials.appId && credentials.apiKey && credentials.indexName) &&
+  const wantsPanel =
     mode !== 'modal' &&
     (mode === 'sidePanel' || mode === 'hybrid' || !!sidePanel)
+  const usePanel =
+    wantsPanel &&
+    !!assistant?.assistantId &&
+    !!(credentials.appId && credentials.apiKey && credentials.indexName)
   const filters = options.searchParameters?.facetFilters
   const aiFilters = assistant?.searchParameters?.facetFilters
   const ai = assistant?.assistantId
@@ -74,14 +76,26 @@ export function resolveSearch(
           searchParameters: {
             ...assistant.searchParameters,
             facetFilters: withLanguage(
-              Array.isArray(aiFilters) ? aiFilters : filters,
+              typeof aiFilters === 'string' || Array.isArray(aiFilters)
+                ? aiFilters
+                : filters,
               lang
             )
           }
         })
       }
     : undefined
+  let warning: string | undefined
+  if (mode === 'hybrid' && !keyword)
+    warning =
+      'Hybrid search requires appId, apiKey and indexName for keyword search.'
+  else if (wantsPanel && !usePanel)
+    warning =
+      'The Ask AI panel requires assistantId, appId, apiKey and indexName.'
+  else if (!keyword && !usePanel)
+    warning = 'Algolia search requires appId, apiKey and indexName.'
   return {
+    warning,
     keyword,
     panel: usePanel
       ? typeof sidePanel === 'object'

@@ -3,7 +3,10 @@ import { VPCarbon } from './theme/index.js'
 import VPBadge from './theme/components/VPBadge.vue'
 
 export * from './theme/index.js'
-export type { CarbonTheme } from './theme/CarbonTheme.js'
+export type {
+  CarbonTheme,
+  CarbonTheme as DefaultTheme
+} from './theme/CarbonTheme.js'
 export { VPBadge }
 
 // The default theme follows VitePress conventions. The named VPCarbon

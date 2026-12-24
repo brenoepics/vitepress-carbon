@@ -41,10 +41,8 @@
     "giget": "^3.3.1",
     "nypm": "^0.6.10",
     "pathe": "^2.0.3",
-    "rollup": "^4.63.5",
     "semver": "^7.8.5",
     "unbuild": "^3.6.1",
-    "unplugin-purge-polyfills": "^0.1.0",
     "yaml": "^2.9.1"
   },
   "engines": {
