@@ -10,16 +10,16 @@
     "build": "pnpm run storybook-build"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^10.6.0",
-    "@storybook/addon-docs": "^10.6.0",
-    "@storybook/vue3-vite": "^10.6.0",
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/vue3-vite": "^11.1.0",
     "@vitejs/plugin-vue": "^6.0.9",
     "storybook": "^11.1.0",
     "vitepress-carbon": "link:../theme",
     "vue": "^3.5.43"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.18.0"
+    "node": ">=22.18.0"
   },
   "packageManager": "pnpm@9.9.0"
 }

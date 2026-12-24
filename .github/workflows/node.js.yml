@@ -46,7 +46,16 @@ jobs:
       - name: Run tests
         run: vp run test
 
-      - name: Build
+      # Storybook 11 requires Node 22. Keep testing both published packages
+      # and the demo on the oldest supported consumer runtime.
+      - name: Build theme, CLI and demo
+        if: matrix.node_version == '20.19.0'
+        run: |
+          vp run e2e:build
+          vp run --filter vpcar build
+
+      - name: Build all packages
+        if: matrix.node_version != '20.19.0'
         run: vp run build
 
   e2e:
