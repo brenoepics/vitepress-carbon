@@ -79,6 +79,7 @@ test('drafts a downloadable project without persisting the provider key', async 
   await link.click()
   const download = await pending
   const bytes = await readFile(await download.path())
+  expect(bytes.toString('utf8')).toContain('pnpm-workspace.yaml')
   expect(bytes.toString('utf8')).toContain('docs/.vitepress/config.mts')
   expect(bytes.toString('utf8')).toContain('docs/getting-started.md')
   expect(

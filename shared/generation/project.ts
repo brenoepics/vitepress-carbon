@@ -132,6 +132,16 @@ export default defineConfigWithTheme<ThemeConfig>({
 `
   files['docs/.vitepress/theme/index.ts'] =
     "export { VPCarbon as default } from 'vitepress-carbon'\n"
+  // Standalone exports do not inherit Carbon's workspace overrides. VitePress
+  // 1 requests Vite 5, whose security fixes are only available on newer lines.
+  // npm reads overrides, pnpm 9 reads resolutions, and current pnpm uses YAML.
+  const vite = '^6.4.6'
+  const fixes = { 'vite@5': vite }
+  files['pnpm-workspace.yaml'] = `packages:
+  - '.'
+overrides:
+  'vitepress@1>vite': '${vite}'
+`
   files['package.json'] =
     JSON.stringify(
       {
@@ -143,11 +153,14 @@ export default defineConfigWithTheme<ThemeConfig>({
           'docs:preview': 'vitepress preview docs'
         },
         devDependencies: {
+          typescript: '^5.9.3',
           vitepress: '^1.6.4',
           'vitepress-carbon': '^1.7.0',
-          'vitepress-plugin-llms': '^1.14.0',
+          'vitepress-plugin-llms': '^1.15.0',
           vue: '^3.5.43'
-        }
+        },
+        overrides: fixes,
+        resolutions: fixes
       },
       null,
       2

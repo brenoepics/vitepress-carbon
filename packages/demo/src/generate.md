@@ -24,6 +24,8 @@ pnpm docs:dev
 
 Use `pnpm docs:build` to build the static site in `docs/.vitepress/dist`.
 
+Keep the exported `package.json` and `pnpm-workspace.yaml` together. They select a patched Vite release for VitePress 1. If you move the docs into an existing workspace, apply the same override at its root and run `pnpm audit` there.
+
 ## What gets sent
 
 Carbon reads the repository description, up to 100 top-level names, the first 16 KiB of the README and up to 4 KiB of one supported package manifest. It sends those details to the provider you select. The provider may charge your account.
