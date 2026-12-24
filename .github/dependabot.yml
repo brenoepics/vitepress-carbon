@@ -24,11 +24,6 @@ updates:
       npm-major:
         update-types:
           - major
-    ignore:
-      # execa 10 requires Node >= 22 but is bundled into vpcar, which still
-      # supports Node ^20.19.0. Revisit when the Node 20 floor is dropped.
-      - dependency-name: execa
-        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /

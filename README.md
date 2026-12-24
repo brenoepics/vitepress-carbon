@@ -20,6 +20,8 @@ locally with `pnpm storybook`.
 
 ## Installation
 
+The theme and CLI require Node.js 22.18.0 or newer.
+
 To create a GitHub project with VitePress Carbon
 theme, [click here](https://github.com/new?template_name=carbon-starter&template_owner=brenoepics).
 

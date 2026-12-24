@@ -10,14 +10,14 @@
     "serve": "pnpm run demo-build && vitepress serve"
   },
   "dependencies": {
-    "vitepress-carbon": "link:../theme"
+    "vitepress-carbon": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
     "markdown-it-mathjax3": "^5.2.0"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.18.0"
+    "node": ">=22.18.0"
   },
   "packageManager": "pnpm@9.9.0"
 }
