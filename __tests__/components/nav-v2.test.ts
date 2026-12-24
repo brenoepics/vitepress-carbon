@@ -173,9 +173,9 @@ test('a logo-only home link has a name and formatted titles expose the full text
   logo.unmount()
 
   const title = mountWithContext(VPNavBarTitle, {
-    context: { theme: { siteTitle: 'Orion <strong>Docs</strong>' } }
+    context: { theme: { siteTitle: 'Orion &amp; <strong>Docs</strong>' } }
   })
-  expect(title.get('a').attributes('title')).toBe('Orion Docs')
+  expect(title.get('a').attributes('title')).toBe('Orion & Docs')
   expect(title.get('strong').text()).toBe('Docs')
   title.unmount()
 })

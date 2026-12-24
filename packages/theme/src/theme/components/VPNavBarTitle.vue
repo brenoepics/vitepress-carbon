@@ -10,16 +10,20 @@ const { site, theme } = useData()
 const { hasSidebar } = useSidebar()
 const { currentLang } = useLanguages()
 
-// The full title stays available when the visible title is truncated.
-const textTitle = computed(() => {
-  const title = theme.value.siteTitle
-  if (title === undefined) return site.value.title
-  return title ? title.replace(/<[^>]+>/g, '').trim() || undefined : undefined
-})
+// Use the rendered text of trusted siteTitle markup for the tooltip. This
+// preserves entities and nested formatting without parsing HTML a second time.
+function vFullTitle(link: HTMLAnchorElement) {
+  const text = link.querySelector('.nav-bar-title-text')?.textContent?.trim()
+  if (text) link.title = text
+  else link.removeAttribute('title')
+}
 
 const logoLabel = computed(() => {
   const logo = theme.value.logo
-  if (textTitle.value || (typeof logo === 'object' && logo.alt))
+  if (
+    (theme.value.siteTitle ?? site.value.title) ||
+    (typeof logo === 'object' && logo.alt)
+  )
     return undefined
   return site.value.title
 })
@@ -50,7 +54,7 @@ const target = computed(() =>
       :href="link ?? normalizeLink(currentLang.link)"
       :rel="rel"
       :target="target"
-      :title="textTitle"
+      v-full-title
       :aria-label="logoLabel"
     >
       <slot name="nav-bar-title-before" />
