@@ -18,9 +18,23 @@ import {
 } from './fixtures.js'
 
 const modules = import.meta.glob<{ default: Component }>(
-  '../../theme/src/theme/components/**/*.vue',
+  [
+    '../../theme/src/theme/components/**/*.vue',
+    '!../../theme/src/theme/components/VPLocalSearchBox.vue'
+  ],
   { eager: true }
 )
+
+// The search dialog teleports into <body> and would cover the entire grid.
+// Keep its catalog card without eagerly importing the standalone story.
+modules['VPLocalSearchBox.vue'] = {
+  default: () =>
+    h(
+      'p',
+      { class: 'sb-carbon-note' },
+      'Renders a full-screen modal into <body>. See its own story under Navigation.'
+    )
+}
 
 export interface CatalogEntry {
   name: string
@@ -142,13 +156,6 @@ export const iconEntries = catalog.filter(
 )
 
 /**
- * Components that teleport to `<body>`. CSS containment cannot hold them, so
- * in the combined grid they would cover every other card. They get their own
- * stories instead.
- */
-const teleporting = new Set(['VPLocalSearchBox'])
-
-/**
  * Renders one catalog entry, replacing it with the error text if it throws.
  * Without this a single component that needs unavailable context would blank
  * the whole catalog page.
@@ -174,12 +181,6 @@ export const CatalogItem = defineComponent({
           'div',
           { class: 'sb-carbon-error' },
           `${props.entry.name} needs context Storybook does not provide:\n${error.value}`
-        )
-      } else if (teleporting.has(props.entry.name)) {
-        body = h(
-          'p',
-          { class: 'sb-carbon-note' },
-          'Renders a full-screen modal into <body>. See its own story under Navigation.'
         )
       } else {
         body = h(props.entry.component, props.entry.props)

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { defineAsyncComponent } from 'vue'
 import VPBackdrop from '../../../theme/src/theme/components/VPBackdrop.vue'
 import VPFlyout from '../../../theme/src/theme/components/VPFlyout.vue'
 import VPLocalNav from '../../../theme/src/theme/components/VPLocalNav.vue'
-import VPLocalSearchBox from '../../../theme/src/theme/components/VPLocalSearchBox.vue'
 import VPLocalNavOutlineDropdown from '../../../theme/src/theme/components/VPLocalNavOutlineDropdown.vue'
 import VPMenu from '../../../theme/src/theme/components/VPMenu.vue'
 import VPMenuGroup from '../../../theme/src/theme/components/VPMenuGroup.vue'
@@ -23,6 +23,10 @@ import VPSidebarItem from '../../../theme/src/theme/components/VPSidebarItem.vue
 import VPSkipLink from '../../../theme/src/theme/components/VPSkipLink.vue'
 import VPSwitchAppearance from '../../../theme/src/theme/components/VPSwitchAppearance.vue'
 import { navItems, outlineHeaders, sidebar, themeConfig } from '../fixtures.js'
+
+const VPLocalSearchBox = defineAsyncComponent(
+  () => import('../../../theme/src/theme/components/VPLocalSearchBox.vue')
+)
 
 const meta = {
   title: 'Navigation/Chrome',

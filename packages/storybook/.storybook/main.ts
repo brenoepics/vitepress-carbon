@@ -38,16 +38,27 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: {
     name: '@storybook/vue3-vite',
-    options: {}
+    // Use the harness below. The root Vite config belongs to the test suite.
+    options: { builder: { viteConfigPath: null } }
   },
   core: {
     disableTelemetry: true
   },
   // Relative asset URLs so the built Storybook works wherever it is mounted
   // (GitHub Pages serves it from `/storybook/`).
-  viteFinal: (viteConfig) => ({
+  viteFinal: (viteConfig, { configType }) => ({
     ...viteConfig,
     base: './',
+    logLevel:
+      configType === 'PRODUCTION' && process.env.CARBON_BUILD_VERBOSE !== '1'
+        ? 'warn'
+        : viteConfig.logLevel,
+    build: {
+      ...viteConfig.build,
+      // Storybook's own preview runtime is 1.12 MB minified. Only the
+      // workbench needs this budget. The docs retain Vite's 500 kB limit.
+      chunkSizeWarningLimit: 1200
+    },
     // Compile-time flags VitePress injects from the site config. The search
     // and ads integrations read them at module scope.
     define: {

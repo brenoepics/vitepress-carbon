@@ -27,7 +27,8 @@
     "format:check": "vp fmt --check",
     "check": "vp check",
     "typecheck": "tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit && pnpm --filter vitepress-carbon exec vue-tsc --noEmit -p ../demo && tsc --noEmit -p __tests__ && tsc --noEmit -p e2e && tsc --noEmit -p packages/storybook && tsc --noEmit -p packages/cli",
-    "build": "pnpm --filter vitepress-carbon run build && pnpm --filter vpcar run build && pnpm --filter vitepress-carbon-demo build && pnpm storybook-build",
+    "build": "node scripts/build.mjs",
+    "build:verbose": "node scripts/build.mjs --verbose",
     "test": "vp test run",
     "test:components": "vp test run __tests__/components",
     "test:integration": "vp test run __tests__/integration",
@@ -97,6 +98,7 @@
       "ws": "^8.23.0"
     },
     "patchedDependencies": {
+      "vitepress-plugin-llms@1.15.0": "patches/vitepress-plugin-llms@1.15.0.patch",
       "vitepress@1.6.4": "patches/vitepress@1.6.4.patch",
       "domutils@4.1.2": "patches/domutils@4.1.2.patch"
     }
