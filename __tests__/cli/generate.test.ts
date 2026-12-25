@@ -3,7 +3,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vite-plus/test'
 import { runCommand } from '../../packages/cli/src/index'
+import { githubPagesTemplate } from '../../packages/cli/src/utils/templates'
 import { generateDocs, parseRepository } from '../../shared/generate'
+
+test('the init deployment workflow uses a supported Node.js release', () => {
+  expect(githubPagesTemplate('npm').jobs.build.steps).toContainEqual(
+    expect.objectContaining({
+      with: expect.objectContaining({ 'node-version': 24 })
+    })
+  )
+})
 
 const url = 'https://github.com/example/hello'
 const apiKey = 'test-only-provider-key'
@@ -319,6 +328,10 @@ describe('Carbon site generation', () => {
         await readFile(join(output, 'package.json'), 'utf8')
       )
       expect(project.scripts['docs:build']).toBe('vitepress build docs')
+      expect(project.engines.node).toBe('>=22.18.0')
+      expect(project.devDependencies['vitepress-carbon']).toBe(
+        '^1.7.0 || ^2.0.0'
+      )
       expect(project.overrides).toEqual({ 'vite@5': '^6.4.6' })
       expect(project.resolutions).toEqual(project.overrides)
       const workspace = await readFile(

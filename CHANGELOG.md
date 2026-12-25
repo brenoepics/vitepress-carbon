@@ -1,8 +1,41 @@
 # Changelog
 
-## v2.0.0
+## 2.0.0
 
-[compare changes](https://github.com/brenoepics/vitepress-carbon/compare/v1.4.0...v2.0.0)
+Carbon 2 brings GitHub-style navigation to your docs and can draft a site from a public GitHub repository.
+
+### Upgrading from 1.x
+
+**Upgrade Node.js to 22.18.0 or newer** on developer machines and build runners before installing the theme or CLI. Both packages drop support for Node.js 20. Sites that still need Node.js 20 can stay on `vitepress-carbon@1.7.0` and `vpcar@1.5.1`.
+
+You can keep VitePress 1.5 or newer on the 1.x line. Carbon also supports VitePress 2.0.0-alpha.21. A VitePress major upgrade is optional.
+
+```sh
+pnpm add -D vitepress-carbon@2
+pnpm dlx vpcar@2 --help
+```
+
+### Theme and documentation
+
+- Navigate with a responsive header, keyboard-accessible menus and search, and a compact article toolbar. Markdown rendering now covers task lists, footnotes and focused code lines.
+- Use typed components and layout slots, customize search and language routing, or import `vitepress-carbon/without-fonts` to supply your own fonts.
+- Set `hero.icon` to light up the project title and logo. The effect respects reduced motion.
+
+### Generate a site
+
+Use the [browser generator](https://carbon.breno.tech/generate) or run `pnpm dlx vpcar@2 generate https://github.com/owner/repo --provider openai` with your provider key set in the environment. OpenAI, Anthropic and Gemini are supported. Review the generated Markdown before publishing it.
+
+Generated projects keep VitePress 1, select a patched Vite version and accept Carbon 2. New GitHub Pages workflows from `vpcar init` use Node.js 24.
+
+### For contributors
+
+The workspace build reports four stages and keeps diagnostics visible. Use `pnpm build:verbose` for the full asset list and per-page logs.
+
+[Theme changelog](https://github.com/brenoepics/vitepress-carbon/blob/2.0.0/packages/theme/CHANGELOG.md) · [CLI changelog](https://github.com/brenoepics/vitepress-carbon/blob/2.0.0/packages/cli/CHANGELOG.md) · [All changes since 1.7.0](https://github.com/brenoepics/vitepress-carbon/compare/1.7.0...2.0.0)
+
+## v1.4.1
+
+[compare changes](https://github.com/brenoepics/vitepress-carbon/compare/v1.4.0...v1.4.1)
 
 ### 🚀 Enhancements
 

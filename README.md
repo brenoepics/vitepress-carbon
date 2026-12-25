@@ -111,6 +111,20 @@ to [open an issue](https://github.com/brenoepics/vitepress-carbon/issues)
 or [submit a pull request](https://github.com/brenoepics/vitepress-carbon/pulls).
 Your contributions and ⭐ are greatly appreciated!
 
+## Releasing both packages
+
+For a stable release with matching package versions, prepare the GitHub draft
+with the bare version as its tag. Merge the version PR and wait for CI on
+`main`. With `curl` and an authenticated GitHub CLI, check the release first.
+
+```sh
+sh scripts/release.sh 2.0.0
+```
+
+To publish the draft, repeat the command with `--publish`. The script pins
+the release to the checked commit and watches the [Publish workflow](.github/workflows/release-publish.yml)
+as it publishes the theme and CLI to npm with provenance.
+
 ## Packages
 
 This monorepo contains the following packages:
