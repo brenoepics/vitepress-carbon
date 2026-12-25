@@ -147,6 +147,7 @@ overrides:
       {
         private: true,
         type: 'module',
+        engines: { node: '>=22.18.0' },
         scripts: {
           'docs:dev': 'vitepress dev docs',
           'docs:build': 'vitepress build docs',
@@ -155,7 +156,8 @@ overrides:
         devDependencies: {
           typescript: '^5.9.3',
           vitepress: '^1.6.4',
-          'vitepress-carbon': '^1.7.0',
+          // The browser generator can deploy before the new npm release.
+          'vitepress-carbon': '^1.7.0 || ^2.0.0',
           'vitepress-plugin-llms': '^1.15.0',
           vue: '^3.5.43'
         },

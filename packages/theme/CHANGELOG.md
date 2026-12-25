@@ -1,5 +1,24 @@
 # vitepress-carbon
 
+## 2.0.0
+
+### Major Changes
+
+- Drop Node.js 20 support. Upgrade to Node.js 22.18.0 or newer before building a site or running the CLI.
+
+### Minor Changes
+
+- c1a6c46: Update the theme with GitHub-style navigation, a compact document toolbar, improved Markdown and code rendering, keyboard-accessible search and menus, and responsive layouts down to 320px.
+- a38506c: Add styles for footnotes and task lists in document content.
+- 1d8b50d: Support VitePress 2.0.0-alpha.21 alongside VitePress 1. Add typed component and layout exports, adaptive navigation, configurable search and language routing, and a theme entry without bundled fonts. Reduce outline work on long pages and avoid Vue updates on feature-card mouse movement.
+
+  Improve keyboard and RTL navigation, home cards, outline anchors, focus lines, team and sponsor grids, and localized search controls. Add a DefaultTheme type alias and check published declarations against both supported VitePress lines.
+
+### Patch Changes
+
+- 7ea95dd: Remove unused theme dependencies, move build-only tools to devDependencies, declare focus-trap, and widen markdown-it-mathjax3 peer range.
+- 0c2acad: Restore the glow around the home page title, logo and artwork when `hero.icon` is set. The logo pulses on hover and keyboard focus, respects reduced motion and uses opacity and scale instead of an animated blur. Fix the default code icon and the `glowingActive` option on `VPHighlight`.
+
 ## 1.7.0
 
 ### Minor Changes

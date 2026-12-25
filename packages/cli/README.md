@@ -12,6 +12,8 @@ Carbon.
 
 ## Usage
 
+Use Node.js 22.18.0 or newer for both `init` and `generate`.
+
 To create a new VitePress Carbon project, run:
 
 ```sh
@@ -22,7 +24,7 @@ This will prompt you to select various options and set up your project according
 
 ## Generate docs from a public GitHub repository
 
-Use Node.js 22.18 or newer. Choose one provider and set its key in the terminal
+Choose one provider and set its key in the terminal
 environment. Keep the key out of your command history and project files.
 
 | `--provider`       | Environment variable | Default model           |

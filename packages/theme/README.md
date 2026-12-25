@@ -13,6 +13,9 @@ Check out the demo on [GitHub Pages](https://carbon.breno.tech) to see VitePress
 
 ## Installation
 
+Carbon 2 requires Node.js 22.18.0 or newer. You can keep VitePress 1.5+
+or use VitePress 2.0.0-alpha.21.
+
 To create a GitHub project with VitePress Carbon
 theme, [click here](https://github.com/new?template_name=carbon-starter&template_owner=brenoepics).
 
