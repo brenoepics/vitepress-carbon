@@ -4,7 +4,7 @@ packages:
 catalog:
   # Keep the patched Vite+ core and Vitest 5 together. Tests import
   # vite-plus/test directly instead of the retired 0.1.x alias.
-  vite-plus: 1.5.1
+  vite-plus: 1.11.1
 overrides:
   '@docsearch/js>preact': 10.29.0
   lodash: 4.17.23

@@ -14,7 +14,7 @@
     "vitepress-carbon": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
+    "@types/node": "^26.6.12",
     "markdown-it-mathjax3": "^4.3.2"
   },
   "engines": {

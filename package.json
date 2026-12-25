@@ -41,17 +41,17 @@
   },
   "dependencies": {
     "vitepress": "^1.6.4",
-    "vue": "^3.5.43"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
-    "@playwright/test": "^1.63.0",
-    "@types/node": "^26.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.2",
     "@types/react": "^18.3.20",
     "@types/web-bluetooth": "^0.0.22",
-    "@vitejs/plugin-vue": "^6.0.9",
-    "@vue/test-utils": "^2.5.1",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "markdown-it-mathjax3": "^4.3.2",
     "minisearch": "^7.2.0",
