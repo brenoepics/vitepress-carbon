@@ -98,6 +98,14 @@ To start the development server, run:
 pnpm run dev
 ```
 
+Run `pnpm build` to build the theme, CLI, demo and Storybook in order. The
+log shows each stage, the generated documentation summaries and the total
+build time. Warnings and errors stay visible.
+
+Use `pnpm build:verbose` for nested commands, per-page Markdown logs and the
+Storybook asset table. Set `CARBON_BUILD_VERBOSE=1` to see those details when
+running `pnpm demo-build` or `pnpm storybook-build` separately.
+
 If you encounter any issues or have suggestions for improvements, feel free
 to [open an issue](https://github.com/brenoepics/vitepress-carbon/issues)
 or [submit a pull request](https://github.com/brenoepics/vitepress-carbon/pulls).

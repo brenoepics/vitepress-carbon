@@ -11,12 +11,15 @@ const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url))
 const themeDistDir = path.join(workspaceRoot, 'packages/theme/dist')
 const demoDistDir = path.join(workspaceRoot, 'packages/demo/.vitepress/dist')
 
+let demoOutput: string
+
 async function runPnpm(args: string[]) {
-  await execFileAsync('pnpm', args, {
+  return execFileAsync('pnpm', args, {
     cwd: workspaceRoot,
     env: {
       ...process.env,
-      CI: 'true'
+      CI: 'true',
+      CARBON_BUILD_VERBOSE: '0'
     },
     maxBuffer: 10 * 1024 * 1024
   })
@@ -32,7 +35,13 @@ beforeAll(async () => {
 
   await runPnpm(['--filter', 'vitepress-carbon', 'run', 'build'])
   await runPnpm(['run', 'typecheck'])
-  await runPnpm(['--filter', 'vitepress-carbon-demo', 'run', 'demo-build'])
+  const { stdout } = await runPnpm([
+    '--filter',
+    'vitepress-carbon-demo',
+    'run',
+    'demo-build'
+  ])
+  demoOutput = stdout
 }, 600_000)
 
 describe('theme and demo integration rendering', () => {
@@ -60,6 +69,15 @@ describe('theme and demo integration rendering', () => {
     for (const entry of entries) {
       await access(path.join(themeDistDir, 'types', entry))
     }
+  })
+
+  test('summarizes the generated docs without logging each page', async () => {
+    for (const file of ['llms.txt', 'llms-full.txt']) {
+      expect(demoOutput).toContain(file)
+      expect(await readBuiltFile(file)).toContain('# VitePress Carbon')
+    }
+    expect(demoOutput).not.toContain('Processed guide/')
+    expect(demoOutput).not.toContain('file collection cleared')
   })
 
   test('renders the demo home page with theme chrome and custom content', async () => {

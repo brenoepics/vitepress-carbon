@@ -1,0 +1,9 @@
+diff --git a/dist/index.js b/dist/index.js
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -66 +66 @@
+-		console.log(`${logPrefix}  ${message}`);
++		if (process.env.CARBON_BUILD_VERBOSE === "1") console.log(`${logPrefix}  ${message}`);
+@@ -171 +171 @@
+-			log.success(`Processed ${file.path}`);
++			if (process.env.CARBON_BUILD_VERBOSE === "1") log.success(`Processed ${file.path}`);
