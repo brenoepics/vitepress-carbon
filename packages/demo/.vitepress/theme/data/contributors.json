@@ -1,14 +1,14 @@
 {
   "repo": "brenoepics/vitepress-carbon",
-  "generatedAt": "2026-12-21T15:18:04.362Z",
+  "generatedAt": "2026-12-28T16:38:31.508Z",
   "contributors": [
     {
       "login": "brenoepics",
       "avatar": "https://avatars.githubusercontent.com/u/59066707?s=96",
       "url": "https://github.com/brenoepics",
-      "total": 422,
-      "commits": 309,
-      "pullRequests": 41,
+      "total": 472,
+      "commits": 352,
+      "pullRequests": 48,
       "issues": 0,
       "reviews": 27,
       "comments": 45
@@ -28,8 +28,8 @@
       "login": "amandeavor",
       "avatar": "https://avatars.githubusercontent.com/u/225383051?s=96",
       "url": "https://github.com/amandeavor",
-      "total": 14,
-      "commits": 5,
+      "total": 18,
+      "commits": 9,
       "pullRequests": 6,
       "issues": 0,
       "reviews": 0,
